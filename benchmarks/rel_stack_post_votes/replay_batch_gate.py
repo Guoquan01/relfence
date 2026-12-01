@@ -145,14 +145,17 @@ def materialize(db, source, directory, capture):
     }
 
 
-def write_jsonl(path, records):
+def encode_jsonl(records):
     payload = "".join(json.dumps(record, separators=(",", ":")) + "\n" for record in records)
-    path.write_bytes(payload.encode("utf-8"))
+    return payload.encode("utf-8")
+
+
+def write_jsonl(path, records):
+    path.write_bytes(encode_jsonl(records))
     return sha256(path)
 
 
-def audit(directory, name, capture, tables, paths, policy, expected_exit):
-    seed = capture["seed"]
+def path_records(seed, paths):
     prediction_id = f"post-{seed['raw_id']}@{seed['cutoff_utc']}"
     items, lineage = [], []
     for index, path in enumerate(paths, 1):
@@ -160,6 +163,12 @@ def audit(directory, name, capture, tables, paths, policy, expected_exit):
         items.append({**key, "entity_id": str(seed["raw_id"]), "cutoff": seed["cutoff_utc"],
                       "terminal_table": path[-1]["table"], "terminal_pk": path[-1]["pk"]})
         lineage.append({**key, "join_path": path})
+    return items, lineage
+
+
+def audit(directory, name, capture, tables, paths, policy, expected_exit):
+    seed = capture["seed"]
+    items, lineage = path_records(seed, paths)
 
     inputs, mapping = f"{name}.jsonl", f"{name}.lineage.jsonl"
     manifest = {

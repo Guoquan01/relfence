@@ -93,3 +93,36 @@ relfence check --manifest clean.manifest.json --out clean.witnesses.json
 relfence check --manifest injected.manifest.json --out injected.witnesses.json
 python -c 'import duckdb, json; print(duckdb.connect().execute(json.load(open("injected.witnesses.json"))["witnesses"][0]["repro_duckdb_sql"]).fetchall())'
 ```
+
+## Feature preprocessing and regression evaluation
+
+The path-budget experiment sampled 128 questions in each of eight equal-size PostId strata, using the same temporal sampler as the post-24 capture. The 1,024 validation seeds yielded 97,285 two-hop walks. Across all 156,230 questions the estimate is 14.84 million two-hop walks, or 16.95 million including one-hop walks. Writing both audit records and lineage in compact JSONL would use about 7.63 GB (approximate 95% sampling interval 7.23–8.04 GB). These figures cover a single pass with one sampled neighborhood per prediction. Generate the full export in batches. [Measured estimates and sampling design](./path_budget.json)
+
+```sh
+python benchmarks/rel_stack_post_votes/measure_path_budget.py --source-dir ./data/rel-stack --out ./path-budget.json
+cmp ./path-budget.json benchmarks/rel_stack_post_votes/path_budget.json
+```
+
+The upstream pipeline materializes TensorFrames and computes column statistics on the database through January 1, 2021, before temporal neighbor sampling. Across the seven pinned tables, 125,517 of the 4,247,264 rows with timestamps at or before the graph horizon fall strictly after the October 1 validation anchor. Those rows are within the preprocessing horizon. Establishing which feature statistics changed would require fitting the same transforms at both cutoffs. Historical versions of mutable snapshot fields are a separate source of uncertainty. [Upstream graph builder](https://github.com/stanford-star/relbench/blob/25cca45dd7a7cd2e17e116bd44a7951ebbdc06d0/relbench/modeling/graph.py) · [Post history measurements](./temporal_boundary.md)
+
+The pinned training split has 2,454,038 targets. Its median is zero and its 2nd and 98th percentiles are 0 and 1, respectively. Upstream GraphSAGE therefore clamps validation predictions to [0, 1] and selects the checkpoint by validation nMAE. A constant prediction of the training median yields validation MAE 0.06168470 across all 156,230 questions. This provides a reference for interpreting a trained model on the zero-heavy task. [Upstream regression evaluation](https://github.com/stanford-star/relbench/blob/25cca45dd7a7cd2e17e116bd44a7951ebbdc06d0/examples/gnn_entity.py)
+
+To reproduce these figures, run DuckDB in the pinned `rel-stack/` directory.
+
+```sql
+WITH event_times AS (
+  SELECT CreationDate AS t FROM read_parquet([
+    'db/comments.parquet', 'db/postHistory.parquet', 'db/postLinks.parquet',
+    'db/posts.parquet', 'db/users.parquet', 'db/votes.parquet'
+  ], union_by_name = true)
+  UNION ALL SELECT Date FROM read_parquet('db/badges.parquet')
+)
+SELECT count(*) FILTER (WHERE t > TIMESTAMP '2020-10-01') AS after_anchor,
+       count(*) AS through_graph_horizon
+FROM event_times WHERE t <= TIMESTAMP '2021-01-01';
+
+SELECT count(*), quantile_cont(popularity, [0.02, 0.50, 0.98])
+FROM read_parquet('tasks/post-votes/train.parquet');
+SELECT count(*), avg(abs(popularity)) AS zero_prediction_mae
+FROM read_parquet('tasks/post-votes/val.parquet');
+```
