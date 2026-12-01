@@ -126,3 +126,23 @@ FROM read_parquet('tasks/post-votes/train.parquet');
 SELECT count(*), avg(abs(popularity)) AS zero_prediction_mae
 FROM read_parquet('tasks/post-votes/val.parquet');
 ```
+
+## Real-feature GraphSAGE checkpoint
+
+Use the graph runtime and source downloads above, including `train.parquet`. Download the pinned text encoder and the upstream embedding adapter once. Give the feature cache a fresh directory dedicated to this data and encoder revision.
+
+```sh
+python -m pip install sentence-transformers==6.3.0 transformers==5.24.1
+hf download sentence-transformers/average_word_embeddings_glove.6B.300d \
+  --revision e5e8fec6971be8960cfaa853a77a6ddc62a265d7 --local-dir ./glove \
+  --include '*.json' '0_WordEmbeddings/model.safetensors'
+curl -fsSL https://raw.githubusercontent.com/stanford-star/relbench/25cca45dd7a7cd2e17e116bd44a7951ebbdc06d0/examples/text_embedder.py \
+  -o ./relbench-examples/text_embedder.py
+python benchmarks/rel_stack_post_votes/train_graphsage.py \
+  --source-dir ./data/rel-stack --examples-dir ./relbench-examples --glove-dir ./glove \
+  --cache-dir ./post-votes-feature-cache --out-dir ./post-votes-training
+```
+
+The default schedule uses seed 42, ten epochs, batch size 512, two GraphSAGE layers with fanouts [128, 64], and Adam at 0.005. Each epoch performs up to 2,001 optimizer updates, matching the upstream example's stopping condition. Selection uses the full published validation split. Add `--probe` with a separate output directory to time two training batches and two validation batches before committing to a full run.
+
+On the measured four-thread CPU run, two optimizer batches took 7.33 seconds and two validation batches took 4.52 seconds. Extrapolating those rates across ten epochs gives about 22 hours, excluding setup. The probe ran on 1,024 rows per split and produced a timing receipt. A validation-selected checkpoint requires a full validation pass. [Measured probe, feature columns and software revisions](./training_probe.json)
