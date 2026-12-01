@@ -1,0 +1,39 @@
+{
+  "direct_historical_votes": 37,
+  "direct_sampled_votes": 37,
+  "direct_vote_ids_match_all_historical_votes": true,
+  "directed_edge_count": 314,
+  "future_rows": [],
+  "node_count": 242,
+  "verified_directed_edges": {
+    "badges/f2p_UserId/users": 25,
+    "comments/f2p_PostId/posts": 15,
+    "comments/f2p_UserId/users": 3,
+    "postHistory/f2p_PostId/posts": 26,
+    "postHistory/f2p_UserId/users": 16,
+    "postLinks/f2p_RelatedPostId/posts": 6,
+    "posts/f2p_OwnerUserId/users": 2,
+    "posts/f2p_ParentId/posts": 7,
+    "posts/rev_f2p_ParentId/posts": 7,
+    "posts/rev_f2p_PostId/comments": 1,
+    "posts/rev_f2p_PostId/postHistory": 9,
+    "posts/rev_f2p_PostId/postLinks": 5,
+    "posts/rev_f2p_PostId/votes": 37,
+    "posts/rev_f2p_RelatedPostId/postLinks": 6,
+    "users/rev_f2p_OwnerUserId/posts": 8,
+    "users/rev_f2p_UserId/comments": 1,
+    "users/rev_f2p_UserId/postHistory": 8,
+    "votes/f2p_PostId/posts": 132
+  },
+  "verified_nodes": {
+    "badges": 25,
+    "comments": 17,
+    "postHistory": 37,
+    "postLinks": 6,
+    "posts": 13,
+    "users": 12,
+    "votes": 132
+  },
+  "vote_1298470_in_model_input": false,
+  "vote_1298470_source_time": "2020-11-13T00:00:00+00:00"
+}

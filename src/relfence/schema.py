@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 Name = Annotated[str, Field(min_length=1)]
@@ -63,15 +63,37 @@ class Item(Record):
     prediction_id: Name
     item_id: Name
     entity_id: Name
+    terminal_table: Name | None = None
+    terminal_pk: Name | None = None
+
+    @model_validator(mode="after")
+    def validate_terminal(self):
+        if (self.terminal_table is None) != (self.terminal_pk is None):
+            raise ValueError("Expected terminal_table and terminal_pk together")
+        return self
 
 
 class Hop(Record):
     table: Name
     pk: Name
     valid_from: Name | None = None
+    fk_column: Name | None = None
+    fk_direction: Literal["forward", "reverse"] | None = None
+
+    @model_validator(mode="after")
+    def validate_foreign_key(self):
+        if (self.fk_column is None) != (self.fk_direction is None):
+            raise ValueError("Expected fk_column and fk_direction together")
+        return self
 
 
 class Lineage(Record):
     prediction_id: Name
     item_id: Name
     join_path: Annotated[list[Hop], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def validate_root(self):
+        if self.join_path[0].fk_column is not None:
+            raise ValueError("Lineage root cannot select an incoming foreign key")
+        return self

@@ -1,0 +1,60 @@
+{
+  "dataset_revision": "21d7284df2a9621c71f21bc4a1a30b7e8effb8dd",
+  "full_pinned_history": {
+    "any_event": {
+      "distinct_posts": 12535,
+      "history_rows": 33511,
+      "percent_of_validation_posts": 8.023427
+    },
+    "edit": {
+      "distinct_posts": 6346,
+      "history_rows": 8400,
+      "percent_of_validation_posts": 4.06196
+    },
+    "rollback": {
+      "distinct_posts": 27,
+      "history_rows": 42,
+      "percent_of_validation_posts": 0.017282
+    }
+  },
+  "graph_built_through_utc": "2021-01-01T00:00:00Z",
+  "history_type_ids": {
+    "edit": [
+      4,
+      5,
+      6
+    ],
+    "rollback": [
+      7,
+      8,
+      9
+    ]
+  },
+  "latest_post_history_time_in_file_utc": "2023-09-03T04:51:32.863000Z",
+  "post_history_rows_in_file_after_graph_horizon": 311518,
+  "published_validation_distinct_posts": 156230,
+  "published_validation_rows": 156230,
+  "source_sha256": {
+    "db/postHistory.parquet": "ceb2680328d30b2e5ce57572dcc659446556450481fadab4e6384a35979ec8ec",
+    "tasks/post-votes/val.parquet": "fab4bc3278a789744bf8f8d5a85d93afad755882d4e719fe78ccd415068fff90"
+  },
+  "task": "rel-stack/post-votes",
+  "through_graph_horizon": {
+    "any_event": {
+      "distinct_posts": 3233,
+      "history_rows": 3864,
+      "percent_of_validation_posts": 2.069385
+    },
+    "edit": {
+      "distinct_posts": 906,
+      "history_rows": 1202,
+      "percent_of_validation_posts": 0.579914
+    },
+    "rollback": {
+      "distinct_posts": 3,
+      "history_rows": 4,
+      "percent_of_validation_posts": 0.00192
+    }
+  },
+  "validation_cutoff_utc": "2020-10-01T00:00:00Z"
+}
