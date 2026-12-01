@@ -1,0 +1,530 @@
+{
+  "task": "rel-stack/post-votes",
+  "dataset_revision": "21d7284df2a9621c71f21bc4a1a30b7e8effb8dd",
+  "source_sha256": {
+    "manifest.yaml": "154ff5950daf9a283ead0654abf24f6e72bd705cce1aeea7b7647f25613772e8",
+    "tasks/post-votes/manifest.yaml": "2b60175257718c298fc51fc8bc88ab2212d3f4d3a4f43c3d693f2932b98384ef",
+    "db/badges.parquet": "14d75037870632795cda368fd6516adb1e0fa24fcbdad8e21011f8f81d0c8bb6",
+    "db/comments.parquet": "a31d0e7faf17298f3eddab6a13463be05ac60a0bc1cdbc84cafc45bdcbf80f94",
+    "db/postHistory.parquet": "ceb2680328d30b2e5ce57572dcc659446556450481fadab4e6384a35979ec8ec",
+    "db/postLinks.parquet": "a3b6f7fcd52115004bed2e077a842e3e625c19cec838daed77941990195ce40d",
+    "db/users.parquet": "6326edcecdc02f0364114a12d8ea602b01e9b23798f3a71ca6d884030712e96f",
+    "db/posts.parquet": "a49e3c5e55e45212230c6ad290bb352930e9a4dc4a3a9882b36121a0566fbd3b",
+    "db/votes.parquet": "f2f90de004bfc41f187e8c43dab472e227480914261acf63af7d4c57e06f8e99",
+    "tasks/post-votes/train.parquet": "eebf689a262aa8237656c0b31d27ebf992c691a1060a02dafe6b238fa3f96009",
+    "tasks/post-votes/val.parquet": "fab4bc3278a789744bf8f8d5a85d93afad755882d4e719fe78ccd415068fff90"
+  },
+  "relbench_commit": "25cca45dd7a7cd2e17e116bd44a7951ebbdc06d0",
+  "example_model_sha256": "e119d8578b9c7f3dd90e59801959483fdde6f503def8597edb5e57a90b6fec44",
+  "feature_cache_sha256": {
+    "badges.pt": "36649ea04f3d298980e585a31328e9e3c3e14b7913251d86e18c32c788d05125",
+    "votes.pt": "5860191141a90bea90332de427d2f7fc566f2070322f1be01532ee39452f7b63",
+    "users.pt": "2e0a72025d4f804d237481aec01381724d76611e6d411d59f344f2e1b7f6cc2e",
+    "comments.pt": "151b3fa929fbb80b395d00aa088cf71fcdd8ee24f54e2ce2ce1854985430e2ad",
+    "posts.pt": "df59e93d394de38079bb394c343215bf209384ee4ea9ed96301552253a39f2f2",
+    "postLinks.pt": "ee16dd1b391e38a39e04d1ffb213c4d82a8d904bdfc432db17830a24197a015e",
+    "postHistory.pt": "f9e72c899d7d405cbece31fcccdbb5baae411da38480357b5ff9c561bd8f99a1"
+  },
+  "script_sha256": "34e514c0c9b4f3e234c20b09f2d08fdc7fd0a128962127e2ae821f014bd58b22",
+  "training_receipt_sha256": "22c542bdcf017be061bc6d785bd21f76f5a5e4c8a7f1d309f3e68f8d73a704d6",
+  "checkpoint": {
+    "file": "best-validation.pt",
+    "sha256": "edae056de4e8b3d5319e191753365dde97dd5e06fba0b58738aeb1938996ef4e",
+    "epoch": 1,
+    "nmae": 0.11714076107997388,
+    "mae": 0.059791128332746184,
+    "strict_reload": true
+  },
+  "training_complete": false,
+  "smoke": true,
+  "validation_rows": 156230,
+  "graph_horizon": "2021-01-01T00:00:00",
+  "nmae_train_std": 0.5104212106119147,
+  "runtime": {
+    "relbench": "3.1.0",
+    "torch": "2.9.0+cpu",
+    "torch-geometric": "2.8.1",
+    "pyg-lib": "0.7.0+pt29cpu",
+    "pytorch-frame": "0.3.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1",
+    "sentence-transformers": "6.3.0",
+    "transformers": "5.24.1",
+    "duckdb": "2.0.1"
+  },
+  "prediction_clamp": [
+    0.0,
+    1.0
+  ],
+  "inference_device": "cpu",
+  "torch_threads": 1,
+  "sampler": {
+    "fanouts": [
+      128,
+      64
+    ],
+    "temporal_strategy": "uniform",
+    "batch_size": 1,
+    "torch_seed": "42 + post_id"
+  },
+  "contrast": "future absolute error minus historical absolute error",
+  "changed_threshold": 1e-08,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 42,
+  "arms": {
+    "A_vote": {
+      "source_population": {
+        "has_eligible_kind_of_future_event": 7424,
+        "has_two_historical_siblings_in_source": 5753,
+        "no_eligible_kind_of_future_event": 148806,
+        "future_event_without_two_historical_siblings": 1671
+      },
+      "sample_attempts": 1,
+      "paired": {
+        "eligible_pairs": {
+          "count": 1,
+          "mae": {
+            "unmodified_sampler": 0.9993706046952866,
+            "original": 0.9993769685388543,
+            "historical": 0.9993749603745528,
+            "future": 0.9993624654598534,
+            "train_median_zero": 1.0
+          },
+          "nmae": {
+            "unmodified_sampler": 1.9579331421145265,
+            "original": 1.9579456099419508,
+            "historical": 1.9579416756142627,
+            "future": 1.9579171959993102,
+            "train_median_zero": 1.9591662321421897
+          },
+          "mae_future_minus_historical": -1.2494914699345827e-05,
+          "nmae_future_minus_historical": -2.4479614952455427e-05,
+          "paired_percentile_bootstrap_95_ci": null
+        },
+        "changed_clamped_prediction": {
+          "count": 1,
+          "mae": {
+            "unmodified_sampler": 0.9993706046952866,
+            "original": 0.9993769685388543,
+            "historical": 0.9993749603745528,
+            "future": 0.9993624654598534,
+            "train_median_zero": 1.0
+          },
+          "nmae": {
+            "unmodified_sampler": 1.9579331421145265,
+            "original": 1.9579456099419508,
+            "historical": 1.9579416756142627,
+            "future": 1.9579171959993102,
+            "train_median_zero": 1.9591662321421897
+          },
+          "mae_future_minus_historical": -1.2494914699345827e-05,
+          "nmae_future_minus_historical": -2.4479614952455427e-05,
+          "paired_percentile_bootstrap_95_ci": null
+        },
+        "positive_label": {
+          "count": 1,
+          "mae": {
+            "unmodified_sampler": 0.9993706046952866,
+            "original": 0.9993769685388543,
+            "historical": 0.9993749603745528,
+            "future": 0.9993624654598534,
+            "train_median_zero": 1.0
+          },
+          "nmae": {
+            "unmodified_sampler": 1.9579331421145265,
+            "original": 1.9579456099419508,
+            "historical": 1.9579416756142627,
+            "future": 1.9579171959993102,
+            "train_median_zero": 1.9591662321421897
+          },
+          "mae_future_minus_historical": -1.2494914699345827e-05,
+          "nmae_future_minus_historical": -2.4479614952455427e-05,
+          "paired_percentile_bootstrap_95_ci": null
+        },
+        "zero_label": {
+          "count": 0,
+          "mae": {
+            "unmodified_sampler": null,
+            "original": null,
+            "historical": null,
+            "future": null,
+            "train_median_zero": null
+          },
+          "nmae": {
+            "unmodified_sampler": null,
+            "original": null,
+            "historical": null,
+            "future": null,
+            "train_median_zero": null
+          },
+          "mae_future_minus_historical": null,
+          "nmae_future_minus_historical": null,
+          "paired_percentile_bootstrap_95_ci": null
+        }
+      },
+      "cases": [
+        {
+          "post_id": 106561,
+          "cutoff": "2020-10-01T00:00:00Z",
+          "label": 1,
+          "event_table": "votes",
+          "user_id": null,
+          "user_creation_time": null,
+          "events": {
+            "original": {
+              "id": 716268,
+              "time": "2017-05-21T00:00:00"
+            },
+            "historical": {
+              "id": 392915,
+              "time": "2015-05-04T00:00:00"
+            },
+            "future": {
+              "id": 1313881,
+              "time": "2020-12-21T00:00:00"
+            }
+          },
+          "predictions": {
+            "unmodified_sampler": {
+              "raw": 0.0006293953047133982,
+              "clamped": 0.0006293953047133982
+            },
+            "original": {
+              "raw": 0.0006230314611457288,
+              "clamped": 0.0006230314611457288
+            },
+            "historical": {
+              "raw": 0.0006250396254472435,
+              "clamped": 0.0006250396254472435
+            },
+            "future": {
+              "raw": 0.0006375345401465893,
+              "clamped": 0.0006375345401465893
+            }
+          },
+          "graph": {
+            "unmodified_nodes": {
+              "badges": 62,
+              "votes": 14,
+              "users": 4,
+              "comments": 61,
+              "posts": 44,
+              "postLinks": 2,
+              "postHistory": 69
+            },
+            "matched_nodes": {
+              "badges": 62,
+              "votes": 13,
+              "users": 4,
+              "comments": 61,
+              "posts": 44,
+              "postLinks": 2,
+              "postHistory": 69
+            },
+            "unmodified_edges": {
+              "badges/f2p_UserId/users": 62,
+              "users/rev_f2p_UserId/badges": 0,
+              "votes/f2p_PostId/posts": 5,
+              "posts/rev_f2p_PostId/votes": 5,
+              "votes/f2p_UserId/users": 9,
+              "users/rev_f2p_UserId/votes": 0,
+              "comments/f2p_UserId/users": 56,
+              "users/rev_f2p_UserId/comments": 8,
+              "comments/f2p_PostId/posts": 8,
+              "posts/rev_f2p_PostId/comments": 8,
+              "posts/f2p_OwnerUserId/users": 42,
+              "users/rev_f2p_OwnerUserId/posts": 1,
+              "posts/f2p_ParentId/posts": 0,
+              "posts/rev_f2p_ParentId/posts": 0,
+              "postLinks/f2p_PostId/posts": 0,
+              "posts/rev_f2p_PostId/postLinks": 2,
+              "postLinks/f2p_RelatedPostId/posts": 2,
+              "posts/rev_f2p_RelatedPostId/postLinks": 2,
+              "postHistory/f2p_PostId/posts": 6,
+              "posts/rev_f2p_PostId/postHistory": 6,
+              "postHistory/f2p_UserId/users": 64,
+              "users/rev_f2p_UserId/postHistory": 5
+            },
+            "matched_edges": {
+              "badges/f2p_UserId/users": 62,
+              "users/rev_f2p_UserId/badges": 0,
+              "votes/f2p_PostId/posts": 4,
+              "posts/rev_f2p_PostId/votes": 4,
+              "votes/f2p_UserId/users": 9,
+              "users/rev_f2p_UserId/votes": 0,
+              "comments/f2p_UserId/users": 56,
+              "users/rev_f2p_UserId/comments": 8,
+              "comments/f2p_PostId/posts": 8,
+              "posts/rev_f2p_PostId/comments": 8,
+              "posts/f2p_OwnerUserId/users": 42,
+              "users/rev_f2p_OwnerUserId/posts": 1,
+              "posts/f2p_ParentId/posts": 0,
+              "posts/rev_f2p_ParentId/posts": 0,
+              "postLinks/f2p_PostId/posts": 0,
+              "posts/rev_f2p_PostId/postLinks": 2,
+              "postLinks/f2p_RelatedPostId/posts": 2,
+              "posts/rev_f2p_RelatedPostId/postLinks": 2,
+              "postHistory/f2p_PostId/posts": 6,
+              "posts/rev_f2p_PostId/postHistory": 6,
+              "postHistory/f2p_UserId/users": 64,
+              "users/rev_f2p_UserId/postHistory": 5
+            },
+            "matched_event_slot": 3,
+            "slot_incident_edges": [
+              {
+                "edge_type": [
+                  "posts",
+                  "rev_f2p_PostId",
+                  "votes"
+                ],
+                "hop": 2,
+                "other_node_id": 106561
+              },
+              {
+                "edge_type": [
+                  "votes",
+                  "f2p_PostId",
+                  "posts"
+                ],
+                "hop": 1,
+                "other_node_id": 106561
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "B_comment_bridge": {
+      "source_population": {
+        "has_eligible_kind_of_future_event": 525,
+        "has_two_historical_siblings_in_source": 25,
+        "no_eligible_kind_of_future_event": 155705,
+        "future_event_without_two_historical_siblings": 500
+      },
+      "sample_attempts": 1,
+      "paired": {
+        "eligible_pairs": {
+          "count": 1,
+          "mae": {
+            "unmodified_sampler": 0.9993706046952866,
+            "original": 0.999371490906924,
+            "historical": 0.9993714995216578,
+            "future": 0.9993158395518549,
+            "train_median_zero": 1.0
+          },
+          "nmae": {
+            "unmodified_sampler": 1.9579331421145265,
+            "original": 1.9579348783504409,
+            "historical": 1.9579348952281366,
+            "future": 1.9578258480948165,
+            "train_median_zero": 1.9591662321421897
+          },
+          "mae_future_minus_historical": -5.565996980294585e-05,
+          "nmae_future_minus_historical": -0.00010904713331998549,
+          "paired_percentile_bootstrap_95_ci": null
+        },
+        "changed_clamped_prediction": {
+          "count": 1,
+          "mae": {
+            "unmodified_sampler": 0.9993706046952866,
+            "original": 0.999371490906924,
+            "historical": 0.9993714995216578,
+            "future": 0.9993158395518549,
+            "train_median_zero": 1.0
+          },
+          "nmae": {
+            "unmodified_sampler": 1.9579331421145265,
+            "original": 1.9579348783504409,
+            "historical": 1.9579348952281366,
+            "future": 1.9578258480948165,
+            "train_median_zero": 1.9591662321421897
+          },
+          "mae_future_minus_historical": -5.565996980294585e-05,
+          "nmae_future_minus_historical": -0.00010904713331998549,
+          "paired_percentile_bootstrap_95_ci": null
+        },
+        "positive_label": {
+          "count": 1,
+          "mae": {
+            "unmodified_sampler": 0.9993706046952866,
+            "original": 0.999371490906924,
+            "historical": 0.9993714995216578,
+            "future": 0.9993158395518549,
+            "train_median_zero": 1.0
+          },
+          "nmae": {
+            "unmodified_sampler": 1.9579331421145265,
+            "original": 1.9579348783504409,
+            "historical": 1.9579348952281366,
+            "future": 1.9578258480948165,
+            "train_median_zero": 1.9591662321421897
+          },
+          "mae_future_minus_historical": -5.565996980294585e-05,
+          "nmae_future_minus_historical": -0.00010904713331998549,
+          "paired_percentile_bootstrap_95_ci": null
+        },
+        "zero_label": {
+          "count": 0,
+          "mae": {
+            "unmodified_sampler": null,
+            "original": null,
+            "historical": null,
+            "future": null,
+            "train_median_zero": null
+          },
+          "nmae": {
+            "unmodified_sampler": null,
+            "original": null,
+            "historical": null,
+            "future": null,
+            "train_median_zero": null
+          },
+          "mae_future_minus_historical": null,
+          "nmae_future_minus_historical": null,
+          "paired_percentile_bootstrap_95_ci": null
+        }
+      },
+      "cases": [
+        {
+          "post_id": 106561,
+          "cutoff": "2020-10-01T00:00:00Z",
+          "label": 1,
+          "event_table": "comments",
+          "user_id": 2081,
+          "user_creation_time": "2011-02-16T19:33:34.657000",
+          "events": {
+            "original": {
+              "id": 198427,
+              "time": "2015-04-22T07:15:29.967000"
+            },
+            "historical": {
+              "id": 198416,
+              "time": "2015-04-22T06:48:47.013000"
+            },
+            "future": {
+              "id": 622583,
+              "time": "2020-12-21T16:13:19.150000"
+            }
+          },
+          "predictions": {
+            "unmodified_sampler": {
+              "raw": 0.0006293953047133982,
+              "clamped": 0.0006293953047133982
+            },
+            "original": {
+              "raw": 0.0006285090930759907,
+              "clamped": 0.0006285090930759907
+            },
+            "historical": {
+              "raw": 0.0006285004783421755,
+              "clamped": 0.0006285004783421755
+            },
+            "future": {
+              "raw": 0.0006841604481451213,
+              "clamped": 0.0006841604481451213
+            }
+          },
+          "graph": {
+            "unmodified_nodes": {
+              "badges": 62,
+              "votes": 14,
+              "users": 4,
+              "comments": 61,
+              "posts": 44,
+              "postLinks": 2,
+              "postHistory": 69
+            },
+            "matched_nodes": {
+              "badges": 62,
+              "votes": 14,
+              "users": 4,
+              "comments": 60,
+              "posts": 44,
+              "postLinks": 2,
+              "postHistory": 69
+            },
+            "unmodified_edges": {
+              "badges/f2p_UserId/users": 62,
+              "users/rev_f2p_UserId/badges": 0,
+              "votes/f2p_PostId/posts": 5,
+              "posts/rev_f2p_PostId/votes": 5,
+              "votes/f2p_UserId/users": 9,
+              "users/rev_f2p_UserId/votes": 0,
+              "comments/f2p_UserId/users": 56,
+              "users/rev_f2p_UserId/comments": 8,
+              "comments/f2p_PostId/posts": 8,
+              "posts/rev_f2p_PostId/comments": 8,
+              "posts/f2p_OwnerUserId/users": 42,
+              "users/rev_f2p_OwnerUserId/posts": 1,
+              "posts/f2p_ParentId/posts": 0,
+              "posts/rev_f2p_ParentId/posts": 0,
+              "postLinks/f2p_PostId/posts": 0,
+              "posts/rev_f2p_PostId/postLinks": 2,
+              "postLinks/f2p_RelatedPostId/posts": 2,
+              "posts/rev_f2p_RelatedPostId/postLinks": 2,
+              "postHistory/f2p_PostId/posts": 6,
+              "posts/rev_f2p_PostId/postHistory": 6,
+              "postHistory/f2p_UserId/users": 64,
+              "users/rev_f2p_UserId/postHistory": 5
+            },
+            "matched_edges": {
+              "badges/f2p_UserId/users": 62,
+              "users/rev_f2p_UserId/badges": 0,
+              "votes/f2p_PostId/posts": 5,
+              "posts/rev_f2p_PostId/votes": 5,
+              "votes/f2p_UserId/users": 9,
+              "users/rev_f2p_UserId/votes": 0,
+              "comments/f2p_UserId/users": 56,
+              "users/rev_f2p_UserId/comments": 7,
+              "comments/f2p_PostId/posts": 7,
+              "posts/rev_f2p_PostId/comments": 7,
+              "posts/f2p_OwnerUserId/users": 42,
+              "users/rev_f2p_OwnerUserId/posts": 1,
+              "posts/f2p_ParentId/posts": 0,
+              "posts/rev_f2p_ParentId/posts": 0,
+              "postLinks/f2p_PostId/posts": 0,
+              "posts/rev_f2p_PostId/postLinks": 2,
+              "postLinks/f2p_RelatedPostId/posts": 2,
+              "posts/rev_f2p_RelatedPostId/postLinks": 2,
+              "postHistory/f2p_PostId/posts": 6,
+              "posts/rev_f2p_PostId/postHistory": 6,
+              "postHistory/f2p_UserId/users": 64,
+              "users/rev_f2p_UserId/postHistory": 5
+            },
+            "matched_event_slot": 5,
+            "slot_incident_edges": [
+              {
+                "edge_type": [
+                  "comments",
+                  "f2p_PostId",
+                  "posts"
+                ],
+                "hop": 1,
+                "other_node_id": 106561
+              },
+              {
+                "edge_type": [
+                  "posts",
+                  "rev_f2p_PostId",
+                  "comments"
+                ],
+                "hop": 2,
+                "other_node_id": 106561
+              },
+              {
+                "edge_type": [
+                  "users",
+                  "rev_f2p_UserId",
+                  "comments"
+                ],
+                "hop": 2,
+                "other_node_id": 2081
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

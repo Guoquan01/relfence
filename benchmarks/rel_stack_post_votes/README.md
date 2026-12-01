@@ -1,5 +1,21 @@
 # Reproduce the post-votes validation labels
 
+[Research findings and single-command SQL replay](../../REPORT.md) · [Frozen GraphSAGE event-swap protocol](./graphsage_interventions.md) · [Closest prior work](./related_work.md)
+
+### Reproduce the mutable-feature measurements
+
+From the repository root, using the pinned data, GloVe files, example sources and local training cache described below:
+
+```sh
+python benchmarks/rel_stack_post_votes/measure_post_snapshots.py \
+  --source-dir ./data/rel-stack --out ./post-snapshot-exposure.json
+for field in Title Tags; do
+  python benchmarks/rel_stack_post_votes/verify_title_features.py --field "$field" \
+    --source-dir ./data/rel-stack --examples-dir ./relbench-examples --glove-dir ./glove \
+    --posts-cache ./post-votes-feature-cache/posts.pt --out "./$field-features.json"
+done
+```
+
 At the October 1, 2020 validation anchor, the pinned RelBench files contain 156,230 eligible questions. Recomputing their labels from votes matches all 156,230 published rows, including 148,806 questions with zero upvotes. The train and validation splits share zero `(PostId, timestamp)` keys. [Measured result](./validation.json) · [Source revisions and SHA-256 digests](./manifest.json)
 
 The task counts distinct upvote IDs in the interval `(2020-10-01 00:00:00, 2020-12-31 00:00:00]`. The 91-day window comes from the executable task definition. Eligible questions existed at the cutoff and have a nonnull owner ID different from −1. A left join retains questions with zero votes. The comparison uses `EXCEPT ALL` in both directions on `(PostId, timestamp, popularity)`, so extra copies of a row count as differences. [Upstream task definition](https://huggingface.co/datasets/stanford-star/relbench-v1/blob/21d7284df2a9621c71f21bc4a1a30b7e8effb8dd/rel-stack/tasks/post-votes/manifest.yaml) · [Upstream validation-label regeneration](https://huggingface.co/datasets/stanford-star/relbench-v1/commit/d8e976fd0a4b78877204bc8dfbcfc9a9f7f48600)

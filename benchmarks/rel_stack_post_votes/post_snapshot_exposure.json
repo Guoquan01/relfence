@@ -1,0 +1,131 @@
+{
+  "dataset_revision": "21d7284df2a9621c71f21bc4a1a30b7e8effb8dd",
+  "fields": {
+    "Body": {
+      "comparable_history_pairs": 155000,
+      "final_post_cutoff_version_differs_from_as_of": 2687,
+      "final_post_cutoff_version_equals_as_of": 15,
+      "final_version_restored_as_of_after_intermediate_change": 14,
+      "missing_as_of": 0,
+      "missing_final": 0,
+      "null_as_of": 0,
+      "null_final": 0,
+      "null_snapshot": 0,
+      "overwritten_after_graph_horizon": 0,
+      "overwritten_by_rollback": 0,
+      "overwritten_feature_inputs": 0,
+      "posts": 156230,
+      "raw_final_snapshot_matches": 0,
+      "tied_as_of": 1201,
+      "tied_at_horizon": 1202,
+      "tied_final": 1221,
+      "undated_history": 0
+    },
+    "Tags": {
+      "comparable_history_pairs": 156049,
+      "final_post_cutoff_version_differs_from_as_of": 4319,
+      "final_post_cutoff_version_equals_as_of": 16,
+      "final_version_restored_as_of_after_intermediate_change": 10,
+      "missing_as_of": 0,
+      "missing_final": 0,
+      "null_as_of": 0,
+      "null_final": 0,
+      "null_snapshot": 0,
+      "overwritten_after_graph_horizon": 3676,
+      "overwritten_by_rollback": 2,
+      "overwritten_feature_inputs": 4319,
+      "posts": 156230,
+      "raw_final_snapshot_matches": 156050,
+      "tied_as_of": 176,
+      "tied_at_horizon": 176,
+      "tied_final": 180,
+      "undated_history": 0
+    },
+    "Title": {
+      "comparable_history_pairs": 156029,
+      "final_post_cutoff_version_differs_from_as_of": 836,
+      "final_post_cutoff_version_equals_as_of": 5,
+      "final_version_restored_as_of_after_intermediate_change": 5,
+      "missing_as_of": 0,
+      "missing_final": 0,
+      "null_as_of": 0,
+      "null_final": 0,
+      "null_snapshot": 0,
+      "overwritten_after_graph_horizon": 718,
+      "overwritten_by_rollback": 1,
+      "overwritten_feature_inputs": 836,
+      "posts": 156230,
+      "raw_final_snapshot_matches": 155939,
+      "tied_as_of": 199,
+      "tied_at_horizon": 199,
+      "tied_final": 201,
+      "undated_history": 0
+    }
+  },
+  "graph_built_through_utc": "2021-01-01T00:00:00Z",
+  "percent_of_validation_posts_with_overwritten_feature_inputs": 3.12296,
+  "posts_with_overwritten_feature_inputs": 4879,
+  "posts_with_overwritten_feature_inputs_after_graph_horizon": 4172,
+  "published_validation_posts": 156230,
+  "real_feature_probe": {
+    "posts_embedding_source_columns": [
+      "Body",
+      "Tags",
+      "Title"
+    ],
+    "receipt": "training_probe.json",
+    "trainer_sha256": "11c901701e9b74579c1ccbe6b64ce36135725386f2c33fb40d197aff5b09b91c"
+  },
+  "source_sha256": {
+    "db/postHistory.parquet": "ceb2680328d30b2e5ce57572dcc659446556450481fadab4e6384a35979ec8ec",
+    "db/posts.parquet": "a49e3c5e55e45212230c6ad290bb352930e9a4dc4a3a9882b36121a0566fbd3b",
+    "tasks/post-votes/val.parquet": "fab4bc3278a789744bf8f8d5a85d93afad755882d4e719fe78ccd415068fff90"
+  },
+  "task": "rel-stack/post-votes",
+  "title_reversion_control": {
+    "as_of_validation": {
+      "history_id": 517820,
+      "history_type_id": 4,
+      "text": "Does EM algorithm consistently estimate the parameters in Gaussian Mixture model?",
+      "time_utc": "2016-08-06T12:19:17.843Z"
+    },
+    "final_pinned_history": {
+      "history_id": 1383393,
+      "history_type_id": 7,
+      "text": "Does EM algorithm consistently estimate the parameters in Gaussian Mixture model?",
+      "time_utc": "2022-10-12T09:09:36.857Z"
+    },
+    "intermediate_change": {
+      "history_id": 1383379,
+      "history_type_id": 4,
+      "text": "Does EM algorithm consistent and efficient estimator of parameters in Gaussian Mixture ModeL?",
+      "time_utc": "2022-10-12T08:48:38.957Z"
+    },
+    "post_id": 103347,
+    "published_snapshot": "Does EM algorithm consistently estimate the parameters in Gaussian Mixture model?"
+  },
+  "title_witness": {
+    "as_of_graph_horizon": {
+      "history_id": 2043,
+      "history_type_id": 1,
+      "text": "Questions about KL divergence?",
+      "time_utc": "2010-07-30T00:55:20.603Z"
+    },
+    "as_of_validation": {
+      "history_id": 2043,
+      "history_type_id": 1,
+      "text": "Questions about KL divergence?",
+      "time_utc": "2010-07-30T00:55:20.603Z"
+    },
+    "final_pinned_history": {
+      "history_id": 1333256,
+      "history_type_id": 4,
+      "text": "How to interpret KL divergence quantitatively?",
+      "time_utc": "2022-04-29T14:52:25.830Z"
+    },
+    "post_creation_time_utc": "2010-07-30T00:55:20.603Z",
+    "post_id": 974,
+    "published_snapshot": "How to interpret KL divergence quantitatively?"
+  },
+  "validation_cutoff_utc": "2020-10-01T00:00:00Z"
+}

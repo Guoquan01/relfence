@@ -1,5 +1,7 @@
 # RelFence
 
+**Research result.** A question created in 2010 carried a 2022 title into a 2020 validation feature. An audit of 156,230 RelBench questions connects recorded revisions to the actual GraphSAGE feature cache. [Read the one-page report and replay the evidence](./REPORT.md)
+
 [![DuckDB oracle](https://github.com/Guoquan01/relfence/actions/workflows/core.yml/badge.svg?branch=main)](https://github.com/Guoquan01/relfence/actions/workflows/core.yml) [![Cross-engine Cypher audit](https://github.com/Guoquan01/relfence/actions/workflows/cypher.yml/badge.svg?branch=main)](https://github.com/Guoquan01/relfence/actions/workflows/cypher.yml)
 
 RelFence checks whether the records used to make a prediction were available at the time. On a leak it returns the offending row, the foreign-key path that brought it into the input, and SQL that reproduces the result from the raw tables.

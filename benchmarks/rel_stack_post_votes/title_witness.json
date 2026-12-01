@@ -1,0 +1,55 @@
+{
+  "task": "rel-stack/post-votes",
+  "dataset_revision": "21d7284df2a9621c71f21bc4a1a30b7e8effb8dd",
+  "post_id": 974,
+  "cutoff": "2020-10-01T00:00:00Z",
+  "label": 0,
+  "post_created": "2010-07-30T00:55:20.603000",
+  "asof_revision_id": 2043,
+  "snapshot_revision_id": 1333256,
+  "snapshot_revision_time": "2022-04-29T14:52:25.830000",
+  "title_embedding_max_abs_difference": 0.593755841255188,
+  "cached_snapshot_max_abs_residual": 0.0,
+  "title_changed_batch_slots": [
+    0
+  ],
+  "checkpoint_epoch": 1,
+  "checkpoint_sha256": "edae056de4e8b3d5319e191753365dde97dd5e06fba0b58738aeb1938996ef4e",
+  "training_receipt_sha256": "22c542bdcf017be061bc6d785bd21f76f5a5e4c8a7f1d309f3e68f8d73a704d6",
+  "feature_cache_sha256": {
+    "badges.pt": "36649ea04f3d298980e585a31328e9e3c3e14b7913251d86e18c32c788d05125",
+    "votes.pt": "5860191141a90bea90332de427d2f7fc566f2070322f1be01532ee39452f7b63",
+    "users.pt": "2e0a72025d4f804d237481aec01381724d76611e6d411d59f344f2e1b7f6cc2e",
+    "comments.pt": "151b3fa929fbb80b395d00aa088cf71fcdd8ee24f54e2ce2ce1854985430e2ad",
+    "posts.pt": "df59e93d394de38079bb394c343215bf209384ee4ea9ed96301552253a39f2f2",
+    "postLinks.pt": "ee16dd1b391e38a39e04d1ffb213c4d82a8d904bdfc432db17830a24197a015e",
+    "postHistory.pt": "f9e72c899d7d405cbece31fcccdbb5baae411da38480357b5ff9c561bd8f99a1"
+  },
+  "sampling": {
+    "fanout": [
+      128,
+      64
+    ],
+    "strategy": "uniform",
+    "torch_seed": 1016,
+    "nodes": 136,
+    "edges": 170
+  },
+  "prediction_clamp": [
+    0.0,
+    1.0
+  ],
+  "predictions": {
+    "snapshot": {
+      "raw": 0.0007064162637107074,
+      "clamped": 0.0007064162637107074,
+      "absolute_error": 0.0007064162637107074
+    },
+    "asof_title": {
+      "raw": 0.0007064098608680069,
+      "clamped": 0.0007064098608680069,
+      "absolute_error": 0.0007064098608680069
+    }
+  },
+  "snapshot_restore_exact": true
+}

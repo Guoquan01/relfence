@@ -18,7 +18,7 @@ Each rate uses all 156,230 distinct published validation posts at `2020-10-01T00
 | Title, body, or tags edit (types 4–6) | 6,346 (4.061960%) | 906 (0.579914%) |
 | Title, body, or tags rollback (types 7–9) | 27 (0.017282%) | 3 (0.001920%) |
 
-The categories can overlap. The counts characterize recorded events for validation posts. An E1 finding on mutable content would require evidence tying a post-cutoff value to an actual model feature. The topology replay used constant node features. [Stack Exchange history schema](https://meta.stackexchange.com/questions/2677/database-schema-documentation-for-the-public-data-dump-and-sede) · [Captured GraphSAGE input](./model_batch.json)
+The categories can overlap. The counts characterize recorded events for validation posts. The subsequent [version and tensor audit](../../REPORT.md) compares titles and tags with their latest recorded values at the cutoff and traces one changed title into the model encoder. Other mutable fields need their own version evidence. The topology replay used constant node features. [Stack Exchange history schema](https://meta.stackexchange.com/questions/2677/database-schema-documentation-for-the-public-data-dump-and-sede) · [Captured GraphSAGE input](./model_batch.json)
 
 ## Reproduce the measurements
 
