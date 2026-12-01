@@ -77,20 +77,30 @@ def cutoff_checks(stamp, compare):
     return [f"CASE WHEN isfinite({stamp}) THEN {stamp}::TIMESTAMP END", f"{stamp} {compare} b.cutoff"]
 
 
-def join_columns(left: Table, right: Table):
+def join_columns(left: Table, right: Table, column, direction):
     # A lineage hop may follow a declared FK in either direction.
     candidates = [
         (fk.column, right.primary_key)
         for fk in left.foreign_keys
         if (fk.references_table, fk.references_column) == (right.name, right.primary_key)
+        and (direction is None or (direction, column) == ("forward", fk.column))
     ] + [
         (left.primary_key, fk.column)
         for fk in right.foreign_keys
         if (fk.references_table, fk.references_column) == (left.name, left.primary_key)
+        and (direction is None or (direction, column) == ("reverse", fk.column))
     ]
     if len(candidates) != 1:
-        raise ValueError(f"Expected a unique foreign key between {left.name} and {right.name}")
+        selected = f" matching {column!r} ({direction})" if direction is not None else ""
+        raise ValueError(f"Expected a unique foreign key{selected} between {left.name} and {right.name}")
     return candidates[0]
+
+
+def path_links(chain, selectors):
+    if selectors is None:
+        selectors = [(None, None)] * len(chain)
+    return [join_columns(left, right, *selector)
+            for left, right, selector in zip(chain, chain[1:], selectors[1:])]
 
 
 def join_expression(chain, index, columns):
@@ -209,6 +219,8 @@ def make_witness(manifest, manifest_digest, chain, links, item, path, cutoff, re
         op = "JOIN" if j else "FROM"
         sources.append(f"{op} {table_scan(table.uri)} AS {alias}{on}")
         hop_info = {"hop": j, "table": table.name, "pk": hop.pk, "via_fk": via}
+        if hop.fk_column is not None:
+            hop_info.update(fk_column=hop.fk_column, fk_direction=hop.fk_direction)
         if table.is_mutable:
             version = utc_text(results[j][2].replace(tzinfo=UTC))
             hop_info["valid_from"] = version
@@ -248,12 +260,15 @@ def make_witness(manifest, manifest_digest, chain, links, item, path, cutoff, re
         + "\n".join(sources) + "\n"
         + f"WHERE {filters} AND {checked} {relation} {bound};"
     )
-    return {
+    witness = {
         "schema_version": "0.1.0", "verdict": "FAIL_LEAKAGE", "violation_code": code,
         "task_id": manifest.task.task_id, "prediction_id": item.prediction_id, "item_id": item.item_id,
         "prediction_cutoff": cutoff_text, "offending_row": row, "join_path": hops,
         "repro_duckdb_sql": replay, "manifest_sha256": manifest_digest,
     }
+    if item.terminal_table is not None:
+        witness.update(terminal_table=item.terminal_table, terminal_pk=item.terminal_pk)
+    return witness
 
 
 def availability_code(index, chain):
@@ -267,8 +282,7 @@ def remember(smallest, chain, links, item, path, cutoff, results, index, code, s
         smallest[code] = order, (chain, links, item, path, cutoff, results, index, code, delta)
 
 
-def audit_path(db, manifest, chain, names, histories, entries, context, smallest):
-    links = [join_columns(left, right) for left, right in zip(chain, chain[1:])]
+def audit_path(db, manifest, chain, links, names, histories, entries, context, smallest):
     rows = read_path(db, manifest, chain, links, names, histories, entries, context)
     if len(rows) != len(entries) or any(row[0] != index for index, row in enumerate(rows)):
         raise ValueError(f"Missing or ambiguous row, foreign-key join or version history for path "
@@ -321,7 +335,7 @@ def input_scan(db, path, name, model, columns):
     # Only the JSONL side of a mixed-format manifest needs Python decoding.
     types = dict.fromkeys(columns, "VARCHAR")
     if model is Lineage:
-        types["join_path"] = [{"table": "VARCHAR", "pk": "VARCHAR", "valid_from": "VARCHAR"}]
+        types["join_path"] = [dict.fromkeys(("table", "pk", "valid_from", "fk_column", "fk_direction"), "VARCHAR")]
     db.execute(f"CREATE TEMP TABLE {name} AS SELECT unnest(from_json(?, ?), recursive := true)",
                [json.dumps(values), json.dumps([types])])
     return name
@@ -329,7 +343,8 @@ def input_scan(db, path, name, model, columns):
 
 def parquet_batch(db, task, item_file, lineage_file, tables):
     keys = ("prediction_id", "item_id")
-    item_columns = (*keys, "entity_id", task.prediction_cutoff_col)
+    terminal_fields = ("terminal_table", "terminal_pk")
+    item_columns = (*keys, "entity_id", *terminal_fields, task.prediction_cutoff_col)
     items = input_scan(db, item_file, "json_items", Item, item_columns)
     lineage = input_scan(db, lineage_file, "json_lineage", Lineage, (*keys, "join_path"))
     item_types = {
@@ -344,20 +359,50 @@ def parquet_batch(db, task, item_file, lineage_file, tables):
     hop_types = dict(path_type.children[0][1].children)
     if any(str(hop_types.get(key)) != "VARCHAR" for key in ("table", "pk")):
         raise ValueError("Expected string table and pk fields in Parquet lineage")
+    selector_fields = ("fk_column", "fk_direction")
+    if (any(item_types.get(key, "VARCHAR") != "VARCHAR" for key in terminal_fields)
+            or any(str(hop_types.get(key, "VARCHAR")) != "VARCHAR" for key in selector_fields)):
+        raise ValueError("Expected Parquet terminal and foreign-key selector fields to be strings")
     cutoff = item_types.get(task.prediction_cutoff_col, "")
     version = str(hop_types.get("valid_from", "VARCHAR"))
     if any(kind not in {"DATE", "VARCHAR"} and not kind.startswith("TIMESTAMP")
            for kind in (cutoff, version)):
         raise ValueError("Expected Parquet cutoff and version fields to contain timestamps")
     pointer = "CAST(hop.valid_from AS VARCHAR)" if "valid_from" in hop_types else "NULL::VARCHAR"
+    has_terminal = any(field in item_types for field in terminal_fields)
+    terminal_projection = ""
+    invalid_terminal = "OR join_path[-1].pk IS DISTINCT FROM item_id"
+    if has_terminal:
+        terminal_projection = "".join(
+            f", i.{field} AS {field}" if field in item_types else f", NULL::VARCHAR AS {field}"
+            for field in terminal_fields
+        )
+        invalid_terminal = """
+            OR (terminal_table IS NULL) != (terminal_pk IS NULL)
+            OR terminal_table = '' OR terminal_pk = ''
+            OR (terminal_table IS NOT NULL AND join_path[-1]."table" IS DISTINCT FROM terminal_table)
+            OR join_path[-1].pk IS DISTINCT FROM coalesce(terminal_pk, item_id)
+        """
+    selectors, invalid_root_selector, invalid_selector = "", "", ""
+    relations = "NULL::VARCHAR[][]"
+    if any(field in hop_types for field in selector_fields):
+        column, direction = (f"hop.{field}" if field in hop_types else "NULL::VARCHAR" for field in selector_fields)
+        selectors = f", fk_column := {column}, fk_direction := {direction}"
+        relations = f"list_transform(l.join_path, hop -> [{column}, {direction}])"
+        invalid_root_selector = "OR join_path[1].fk_column IS NOT NULL"
+        invalid_selector = """
+            OR (hop.fk_column IS NULL) != (hop.fk_direction IS NULL)
+            OR hop.fk_column = '' OR hop.fk_direction NOT IN ('forward', 'reverse')
+        """
     db.execute(f"""
         CREATE TEMP VIEW batch AS
-        SELECT i.prediction_id, i.item_id, i.entity_id,
+        SELECT i.prediction_id, i.item_id, i.entity_id{terminal_projection},
                TRY_CAST(i.{ident(task.prediction_cutoff_col)} AS TIMESTAMPTZ) AS cutoff,
                list_transform(l.join_path, hop -> struct_pack(
-                   "table" := hop."table", pk := hop.pk, valid_from := {pointer}
+                   "table" := hop."table", pk := hop.pk, valid_from := {pointer}{selectors}
                )) AS join_path,
-               list_transform(l.join_path, hop -> hop."table") AS shape
+               list_transform(l.join_path, hop -> hop."table") AS shape,
+               {relations} AS relations
         FROM {items} i
         FULL JOIN {lineage} l USING (prediction_id, item_id)
     """)
@@ -372,10 +417,12 @@ def parquet_batch(db, task, item_file, lineage_file, tables):
                OR join_path IS NULL OR len(join_path) = 0
                OR join_path[1]."table" IS DISTINCT FROM {literal(task.entity_table)}
                OR join_path[1].pk IS DISTINCT FROM entity_id
-               OR join_path[-1].pk IS DISTINCT FROM item_id
+               {invalid_root_selector}
+               {invalid_terminal}
                OR len(list_filter(join_path, hop ->
                    hop."table" IS NULL OR hop."table" NOT IN ({known})
                    OR coalesce(hop.pk, '') = ''
+                   {invalid_selector}
                    OR (hop.valid_from IS NOT NULL AND (
                        NOT coalesce(isfinite(TRY_CAST(hop.valid_from AS TIMESTAMPTZ)), false)
                        {unexpected_version}
@@ -392,14 +439,15 @@ def parquet_batch(db, task, item_file, lineage_file, tables):
         raise ValueError("Expected matching Parquet inputs and valid, unique lineage paths")
     if conflicting:
         raise ValueError("Conflicting entity or cutoff for a Parquet prediction")
-    groups = db.execute("SELECT shape, count(*) FROM batch GROUP BY shape").fetchall()
+    groups = db.execute("SELECT shape, relations, count(*) FROM batch GROUP BY shape, relations").fetchall()
     if not groups:
         raise ValueError("Expected at least one matching input and lineage record")
-    return groups
+    return groups, has_terminal
 
 
-def audit_parquet_path(db, manifest, chain, names, histories, shape, expected, smallest):
-    links = [join_columns(left, right) for left, right in zip(chain, chain[1:])]
+def audit_parquet_path(db, manifest, chain, names, histories, batch_group, has_terminal, smallest):
+    shape, selectors, expected = batch_group
+    links = path_links(chain, selectors)
     hops = [f"b.join_path[{i}]" for i in range(1, len(chain) + 1)]
     keys = [f"{hop}.pk" for hop in hops]
     versions = [f"TRY_CAST({hop}.valid_from AS TIMESTAMPTZ)" for hop in hops]
@@ -418,7 +466,10 @@ def audit_parquet_path(db, manifest, chain, names, histories, shape, expected, s
         candidates.append((len(chain) - 1, "L3", f"{groups[-1]}[1]", f"{groups[-1]}[2]"))
 
     # Aggregate in DuckDB and transfer at most one candidate per hop and violation class.
-    payload = f"row(prediction_id, item_id, entity_id, cutoff::TIMESTAMP, join_path, row({', '.join(groups)}))"
+    terminal_projection = ", b.terminal_table, b.terminal_pk" if has_terminal else ""
+    terminal_payload = ", terminal_table, terminal_pk" if has_terminal else ""
+    payload = (f"row(prediction_id, item_id, entity_id, cutoff::TIMESTAMP, "
+               f"join_path, row({', '.join(groups)}){terminal_payload})")
     summaries = []
     for _, _, stamp, flag in candidates:
         order = f"row(-epoch({stamp} - cutoff::TIMESTAMP), prediction_id, item_id)"
@@ -426,20 +477,21 @@ def audit_parquet_path(db, manifest, chain, names, histories, shape, expected, s
                           f"arg_min({payload}, {order}) FILTER (WHERE {flag})"])
     count, incomplete, *winners = db.execute(f"""
         WITH audited AS (
-            SELECT b.prediction_id, b.item_id, b.entity_id, b.cutoff, b.join_path,
+            SELECT b.prediction_id, b.item_id, b.entity_id, b.cutoff, b.join_path{terminal_projection},
                    {', '.join(projections)}
-            FROM batch b {sources} WHERE b.shape = ?
+            FROM batch b {sources} WHERE b.shape = ? AND b.relations IS NOT DISTINCT FROM ?
         )
         SELECT count(*), bool_or({' OR '.join(invalid)}), {', '.join(summaries)}
         FROM audited
-    """, [shape]).fetchone()
+    """, [shape, selectors]).fetchone()
     if count != expected or incomplete:
         raise ValueError(f"Missing, ambiguous or invalid rows, timestamps or versions for path {' -> '.join(shape)}")
     for (index, code, _, _), winner in zip(candidates, winners[1::2]):
         if winner is None:
             continue
-        prediction_id, item_id, entity_id, cutoff, path, results = winner
-        item = Item(prediction_id=prediction_id, item_id=item_id, entity_id=entity_id)
+        prediction_id, item_id, entity_id, cutoff, path, results, *terminal = winner
+        item = Item(prediction_id=prediction_id, item_id=item_id, entity_id=entity_id,
+                    **dict(zip(("terminal_table", "terminal_pk"), terminal)))
         lineage = Lineage(prediction_id=prediction_id, item_id=item_id, join_path=path)
         stamp = results[-1][0] if code == "L3" else results[index][2 if code == "L4" else 0]
         remember(smallest, chain, links, item, lineage.join_path, cutoff.replace(tzinfo=UTC),
@@ -466,13 +518,13 @@ def check(manifest_path):
     with duckdb.connect() as db:
         db.execute("SET TimeZone = 'UTC'")
         if any(path.suffix.lower() == ".parquet" for path in (item_file, lineage_file)):
-            groups = parquet_batch(db, task, item_file, lineage_file, tables)
-            names, histories = load_tables(db, directory, tables, {name for shape, _ in groups for name in shape})
-            input_count = sum(count for _, count in groups)
+            groups, has_terminal = parquet_batch(db, task, item_file, lineage_file, tables)
+            names, histories = load_tables(db, directory, tables, {name for shape, _, _ in groups for name in shape})
+            input_count = sum(count for _, _, count in groups)
             violation_count = sum(
-                audit_parquet_path(db, manifest, [tables[name] for name in shape], names, histories,
-                                   shape, count, smallest)
-                for shape, count in groups
+                audit_parquet_path(db, manifest, [tables[name] for name in group[0]], names, histories,
+                                   group, has_terminal, smallest)
+                for group in groups
             )
         else:
             input_count, violation_count = audit_jsonl(db, manifest, directory, tables,
@@ -509,19 +561,25 @@ def audit_jsonl(db, manifest, directory, tables, item_file, lineage_file, smalle
         path = lineage[key].join_path
         if (path[0].table, path[0].pk) != (task.entity_table, item.entity_id):
             raise ValueError(f"Lineage root does not match entity for {item.item_id}")
-        if path[-1].pk != item.item_id:
+        terminal = path[-1]
+        if item.terminal_table is not None:
+            if (terminal.table, terminal.pk) != (item.terminal_table, item.terminal_pk):
+                raise ValueError(f"Lineage terminal row does not match input item {item.item_id}")
+        elif terminal.pk != item.item_id:
             raise ValueError(f"Lineage terminal key does not match input item {item.item_id}")
         for hop in path:
             if hop.valid_from is not None and not tables[hop.table].is_mutable:
                 raise ValueError(f"Unexpected version pointer for immutable table {hop.table}")
         shape = tuple(hop.table for hop in path)
-        groups.setdefault(shape, []).append((item, path, cutoff))
+        selectors = tuple((hop.fk_column, hop.fk_direction) for hop in path)
+        groups.setdefault((shape, selectors), []).append((item, path, cutoff))
         referenced.update(shape)
 
     names, histories = load_tables(db, directory, tables, referenced)
     context = manifest.model_inputs.format == "in_context_examples"
-    violation_count = sum(
-        audit_path(db, manifest, [tables[name] for name in shape], names, histories, entries, context, smallest)
-        for shape, entries in groups.items()
-    )
+    violation_count = 0
+    for (shape, selectors), entries in groups.items():
+        chain = [tables[name] for name in shape]
+        links = path_links(chain, selectors)
+        violation_count += audit_path(db, manifest, chain, links, names, histories, entries, context, smallest)
     return len(items), violation_count

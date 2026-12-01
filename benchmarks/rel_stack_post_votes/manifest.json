@@ -1,0 +1,17 @@
+{
+  "task": "rel-stack/post-votes",
+  "dataset_url": "https://huggingface.co/datasets/stanford-star/relbench-v1",
+  "dataset_revision": "21d7284df2a9621c71f21bc4a1a30b7e8effb8dd",
+  "upstream_task_manifest": "rel-stack/tasks/post-votes/manifest.yaml",
+  "upstream_task_git_blob": "ea4b1377ec5966365a3ff438d89ebb443b65ade9",
+  "upstream_database_manifest": "rel-stack/manifest.yaml",
+  "upstream_database_git_blob": "ae9659b6eaa2b6d12a5ffc12a378ef44d6be3cc8",
+  "validation_cutoff": "2020-10-01",
+  "label_window_days": 91,
+  "sha256": {
+    "db/posts.parquet": "a49e3c5e55e45212230c6ad290bb352930e9a4dc4a3a9882b36121a0566fbd3b",
+    "db/votes.parquet": "f2f90de004bfc41f187e8c43dab472e227480914261acf63af7d4c57e06f8e99",
+    "tasks/post-votes/train.parquet": "eebf689a262aa8237656c0b31d27ebf992c691a1060a02dafe6b238fa3f96009",
+    "tasks/post-votes/val.parquet": "fab4bc3278a789744bf8f8d5a85d93afad755882d4e719fe78ccd415068fff90"
+  }
+}

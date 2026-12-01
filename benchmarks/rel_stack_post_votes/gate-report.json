@@ -1,0 +1,128 @@
+{
+  "capture_coverage": {
+    "captured_directed_edges": 314,
+    "captured_nodes": 242,
+    "covered_directed_edges": 314,
+    "one_hop_walks": 61,
+    "two_hop_returns_to_seed": 61,
+    "two_hop_walks": 253
+  },
+  "clean": {
+    "audit": {
+      "input_count": 314,
+      "manifest_sha256": "5c95e71c4bf66afe92f13186ddad5f6ba10ad4133f8586265b02e6bb9ed95eeb",
+      "strict_inequality": false,
+      "verdict": "PASS",
+      "violation_count": 0,
+      "witnesses": []
+    },
+    "cli_exit_status": 0,
+    "timestamp_scan_future_rows": []
+  },
+  "dataset_revision": "21d7284df2a9621c71f21bc4a1a30b7e8effb8dd",
+  "injected": {
+    "audit": {
+      "input_count": 315,
+      "manifest_sha256": "4dcfb1e0cec56687d9d17a972cc60b7c13d221b6fa8967597bb07942716456ab",
+      "strict_inequality": false,
+      "verdict": "FAIL_LEAKAGE",
+      "violation_count": 1,
+      "witnesses": [
+        {
+          "item_id": "path-0315",
+          "join_path": [
+            {
+              "hop": 0,
+              "pk": "24",
+              "table": "posts",
+              "via_fk": null
+            },
+            {
+              "fk_column": "PostId",
+              "fk_direction": "reverse",
+              "hop": 1,
+              "pk": "-1",
+              "table": "comments",
+              "via_fk": "posts.Id = comments.PostId"
+            },
+            {
+              "fk_column": "UserId",
+              "fk_direction": "forward",
+              "hop": 2,
+              "pk": "21",
+              "table": "users",
+              "via_fk": "comments.UserId = users.Id"
+            }
+          ],
+          "manifest_sha256": "4dcfb1e0cec56687d9d17a972cc60b7c13d221b6fa8967597bb07942716456ab",
+          "offending_row": {
+            "available_at": "2020-10-02T00:00:00Z",
+            "delta_seconds": 86400.0,
+            "primary_key": {
+              "Id": "-1"
+            },
+            "table": "comments"
+          },
+          "prediction_cutoff": "2020-10-01T00:00:00Z",
+          "prediction_id": "post-24@2020-10-01T00:00:00Z",
+          "repro_duckdb_sql": "SET TimeZone = 'UTC';\nSELECT CAST(r0.\"Id\" AS VARCHAR) AS hop_0_pk, CAST(r1.\"Id\" AS VARCHAR) AS hop_1_pk, CAST(r2.\"Id\" AS VARCHAR) AS hop_2_pk, CAST(r1.\"CreationDate\" AS TIMESTAMPTZ) AS available_at, TIMESTAMPTZ '2020-10-01T00:00:00Z' AS prediction_cutoff, epoch(CAST(r1.\"CreationDate\" AS TIMESTAMPTZ) - TIMESTAMPTZ '2020-10-01T00:00:00Z') AS delta_seconds\nFROM read_parquet('posts.parquet') AS r0\nJOIN read_parquet('comments-injected.parquet') AS r1 ON CAST(r0.\"Id\" AS VARCHAR) = CAST(r1.\"PostId\" AS VARCHAR)\nJOIN read_parquet('users.parquet') AS r2 ON CAST(r1.\"UserId\" AS VARCHAR) = CAST(r2.\"Id\" AS VARCHAR)\nWHERE CAST(r0.\"Id\" AS VARCHAR) = '24' AND CAST(r1.\"Id\" AS VARCHAR) = '-1' AND CAST(r2.\"Id\" AS VARCHAR) = '21' AND CAST(r1.\"CreationDate\" AS TIMESTAMPTZ) > TIMESTAMPTZ '2020-10-01T00:00:00Z';",
+          "schema_version": "0.1.0",
+          "task_id": "rel-stack/post-votes",
+          "terminal_pk": "21",
+          "terminal_table": "users",
+          "verdict": "FAIL_LEAKAGE",
+          "violation_code": "L2"
+        }
+      ]
+    },
+    "cli_exit_status": 1,
+    "timestamp_scan_future_rows": [
+      {
+        "available_at": "2020-10-02T00:00:00Z",
+        "pk": "-1",
+        "table": "comments"
+      }
+    ]
+  },
+  "model_batch_sha256": "5b50f3e41dad9f3d8f0c2c8291056fd2406f3751cfb63b31ffff845eb95371f5",
+  "pinned_comment_probe": {
+    "owner_comments": 3,
+    "owner_comments_after_cutoff": 0,
+    "owner_latest_comment_at": "2010-07-20T15:06:18.870000Z",
+    "post_comments_after_cutoff": 0,
+    "post_id": 24,
+    "post_owner_created_at": "2010-07-19T19:09:32.157000Z",
+    "post_owner_user_id": 21
+  },
+  "seed": {
+    "batch_input_id": 0,
+    "cutoff_utc": "2020-10-01T00:00:00Z",
+    "local_index": 0,
+    "node_type": "posts",
+    "raw_id": 24,
+    "relbench_id": 24
+  },
+  "shared_terminal": {
+    "captured_item_id": "path-0039",
+    "injected_item_id": "path-0315",
+    "terminal_pk": "21",
+    "terminal_table": "users"
+  },
+  "synthetic_comment": {
+    "CreationDate": "2020-10-02T00:00:00Z",
+    "Id": -1,
+    "PostId": 24,
+    "UserId": 21
+  },
+  "task": "rel-stack/post-votes",
+  "vote_1298470_in_model_input": false,
+  "vote_1298470_source_time": "2020-11-13T00:00:00+00:00",
+  "witness_sql_replay": {
+    "available_at": "2020-10-02T00:00:00Z",
+    "delta_seconds": 86400.0,
+    "hop_0_pk": "24",
+    "hop_1_pk": "-1",
+    "hop_2_pk": "21",
+    "prediction_cutoff": "2020-10-01T00:00:00Z"
+  }
+}

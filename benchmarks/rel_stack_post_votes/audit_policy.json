@@ -1,0 +1,59 @@
+{
+  "dataset_revision": "21d7284df2a9621c71f21bc4a1a30b7e8effb8dd",
+  "graph_built_through_utc": "2021-01-01T00:00:00Z",
+  "graph_time_unit": "unix_seconds",
+  "label_manifest_sha256": "bea935a49c3445815d14837215713ba38bc830f9fb8d17d71e514806e8f4b635",
+  "microtest": {
+    "candidates": [
+      {
+        "edge_sampled": true,
+        "offset_seconds": -1,
+        "vote_node_id": 0
+      },
+      {
+        "edge_sampled": true,
+        "offset_seconds": 0,
+        "vote_node_id": 1
+      },
+      {
+        "edge_sampled": false,
+        "offset_seconds": 1,
+        "vote_node_id": 2
+      }
+    ],
+    "device": "cpu",
+    "edge_type": [
+      "votes",
+      "f2p_PostId",
+      "posts"
+    ],
+    "runtime": {
+      "pyg-lib": "0.7.0+pt29cpu",
+      "torch": "2.9.0+cpu",
+      "torch-geometric": "2.8.1"
+    },
+    "sampler": {
+      "batch_size": 1,
+      "class": "torch_geometric.loader.NeighborLoader",
+      "disjoint": true,
+      "num_neighbors": [
+        128,
+        64
+      ],
+      "num_workers": 0,
+      "random_seed": 42,
+      "shuffle": false,
+      "subgraph_type": "directional",
+      "temporal_strategy": "uniform",
+      "time_attr": "time"
+    },
+    "seed_node_id": 0,
+    "seed_node_offset_seconds": -60,
+    "seed_time_utc": "2020-10-01T00:00:00Z"
+  },
+  "policy": {
+    "strict_inequality": false,
+    "timezone": "UTC"
+  },
+  "task": "rel-stack/post-votes"
+}
