@@ -1,5 +1,21 @@
 # Reproduce the post-votes validation labels
 
+[Research findings and single-command SQL replay](../../REPORT.md) · [Frozen GraphSAGE event-swap protocol](./graphsage_interventions.md) · [Closest prior work](./related_work.md)
+
+### Reproduce the mutable-feature measurements
+
+From the repository root, using the pinned data, GloVe files, example sources and local training cache described below:
+
+```sh
+python benchmarks/rel_stack_post_votes/measure_post_snapshots.py \
+  --source-dir ./data/rel-stack --out ./post-snapshot-exposure.json
+for field in Title Tags; do
+  python benchmarks/rel_stack_post_votes/verify_title_features.py --field "$field" \
+    --source-dir ./data/rel-stack --examples-dir ./relbench-examples --glove-dir ./glove \
+    --posts-cache ./post-votes-feature-cache/posts.pt --out "./$field-features.json"
+done
+```
+
 At the October 1, 2020 validation anchor, the pinned RelBench files contain 156,230 eligible questions. Recomputing their labels from votes matches all 156,230 published rows, including 148,806 questions with zero upvotes. The train and validation splits share zero `(PostId, timestamp)` keys. [Measured result](./validation.json) · [Source revisions and SHA-256 digests](./manifest.json)
 
 The task counts distinct upvote IDs in the interval `(2020-10-01 00:00:00, 2020-12-31 00:00:00]`. The 91-day window comes from the executable task definition. Eligible questions existed at the cutoff and have a nonnull owner ID different from −1. A left join retains questions with zero votes. The comparison uses `EXCEPT ALL` in both directions on `(PostId, timestamp, popularity)`, so extra copies of a row count as differences. [Upstream task definition](https://huggingface.co/datasets/stanford-star/relbench-v1/blob/21d7284df2a9621c71f21bc4a1a30b7e8effb8dd/rel-stack/tasks/post-votes/manifest.yaml) · [Upstream validation-label regeneration](https://huggingface.co/datasets/stanford-star/relbench-v1/commit/d8e976fd0a4b78877204bc8dfbcfc9a9f7f48600)
@@ -93,3 +109,56 @@ relfence check --manifest clean.manifest.json --out clean.witnesses.json
 relfence check --manifest injected.manifest.json --out injected.witnesses.json
 python -c 'import duckdb, json; print(duckdb.connect().execute(json.load(open("injected.witnesses.json"))["witnesses"][0]["repro_duckdb_sql"]).fetchall())'
 ```
+
+## Feature preprocessing and regression evaluation
+
+The path-budget experiment sampled 128 questions in each of eight equal-size PostId strata, using the same temporal sampler as the post-24 capture. The 1,024 validation seeds yielded 97,285 two-hop walks. Across all 156,230 questions the estimate is 14.84 million two-hop walks, or 16.95 million including one-hop walks. Writing both audit records and lineage in compact JSONL would use about 7.63 GB (approximate 95% sampling interval 7.23–8.03 GB). These figures cover a single pass with one sampled neighborhood per prediction. Two separate processes reproduced the receipt byte for byte with one Torch CPU thread. Generate the full export in batches. [Measured estimates and sampling design](./path_budget.json)
+
+```sh
+python benchmarks/rel_stack_post_votes/measure_path_budget.py --source-dir ./data/rel-stack --out ./path-budget.json
+cmp ./path-budget.json benchmarks/rel_stack_post_votes/path_budget.json
+```
+
+The upstream pipeline materializes TensorFrames and computes column statistics on the database through January 1, 2021, before temporal neighbor sampling. Across the seven pinned tables, 125,517 of the 4,247,264 rows with timestamps at or before the graph horizon fall strictly after the October 1 validation anchor. Those rows are within the preprocessing horizon. Establishing which feature statistics changed would require fitting the same transforms at both cutoffs. Historical versions of mutable snapshot fields are a separate source of uncertainty. [Upstream graph builder](https://github.com/stanford-star/relbench/blob/25cca45dd7a7cd2e17e116bd44a7951ebbdc06d0/relbench/modeling/graph.py) · [Post history measurements](./temporal_boundary.md)
+
+The pinned training split has 2,454,038 targets. Its median is zero and its 2nd and 98th percentiles are 0 and 1, respectively. Upstream GraphSAGE therefore clamps validation predictions to [0, 1] and selects the checkpoint by validation nMAE. A constant prediction of the training median yields validation MAE 0.06168470 across all 156,230 questions. This provides a reference for interpreting a trained model on the zero-heavy task. [Upstream regression evaluation](https://github.com/stanford-star/relbench/blob/25cca45dd7a7cd2e17e116bd44a7951ebbdc06d0/examples/gnn_entity.py)
+
+To reproduce these figures, run DuckDB in the pinned `rel-stack/` directory.
+
+```sql
+WITH event_times AS (
+  SELECT CreationDate AS t FROM read_parquet([
+    'db/comments.parquet', 'db/postHistory.parquet', 'db/postLinks.parquet',
+    'db/posts.parquet', 'db/users.parquet', 'db/votes.parquet'
+  ], union_by_name = true)
+  UNION ALL SELECT Date FROM read_parquet('db/badges.parquet')
+)
+SELECT count(*) FILTER (WHERE t > TIMESTAMP '2020-10-01') AS after_anchor,
+       count(*) AS through_graph_horizon
+FROM event_times WHERE t <= TIMESTAMP '2021-01-01';
+
+SELECT count(*), quantile_cont(popularity, [0.02, 0.50, 0.98])
+FROM read_parquet('tasks/post-votes/train.parquet');
+SELECT count(*), avg(abs(popularity)) AS zero_prediction_mae
+FROM read_parquet('tasks/post-votes/val.parquet');
+```
+
+## Real-feature GraphSAGE checkpoint
+
+Use the graph runtime and source downloads above, including `train.parquet`. Download the pinned text encoder and the upstream embedding adapter once. Give the feature cache a fresh directory dedicated to this data and encoder revision.
+
+```sh
+python -m pip install sentence-transformers==6.3.0 transformers==5.24.1
+hf download sentence-transformers/average_word_embeddings_glove.6B.300d \
+  --revision e5e8fec6971be8960cfaa853a77a6ddc62a265d7 --local-dir ./glove \
+  --include '*.json' '0_WordEmbeddings/model.safetensors'
+curl -fsSL https://raw.githubusercontent.com/stanford-star/relbench/25cca45dd7a7cd2e17e116bd44a7951ebbdc06d0/examples/text_embedder.py \
+  -o ./relbench-examples/text_embedder.py
+python benchmarks/rel_stack_post_votes/train_graphsage.py \
+  --source-dir ./data/rel-stack --examples-dir ./relbench-examples --glove-dir ./glove \
+  --cache-dir ./post-votes-feature-cache --out-dir ./post-votes-training
+```
+
+The default schedule uses seed 42, ten epochs, batch size 512, two GraphSAGE layers with fanouts [128, 64], and Adam at 0.005. Each epoch performs up to 2,001 optimizer updates, matching the upstream example's stopping condition. Selection uses the full published validation split. Add `--probe` with a separate output directory to time two training batches and two validation batches before committing to a full run.
+
+On the measured four-thread CPU run, two optimizer batches took 7.33 seconds and two validation batches took 4.52 seconds. Extrapolating those rates across ten epochs gives about 22 hours, excluding setup. The probe ran on 1,024 rows per split and produced a timing receipt. A validation-selected checkpoint requires a full validation pass. [Measured probe, feature columns and software revisions](./training_probe.json)

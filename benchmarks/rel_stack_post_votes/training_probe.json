@@ -1,0 +1,187 @@
+{
+  "task": "rel-stack/post-votes",
+  "dataset_revision": "21d7284df2a9621c71f21bc4a1a30b7e8effb8dd",
+  "source_sha256": {
+    "manifest.yaml": "154ff5950daf9a283ead0654abf24f6e72bd705cce1aeea7b7647f25613772e8",
+    "tasks/post-votes/manifest.yaml": "2b60175257718c298fc51fc8bc88ab2212d3f4d3a4f43c3d693f2932b98384ef",
+    "db/badges.parquet": "14d75037870632795cda368fd6516adb1e0fa24fcbdad8e21011f8f81d0c8bb6",
+    "db/comments.parquet": "a31d0e7faf17298f3eddab6a13463be05ac60a0bc1cdbc84cafc45bdcbf80f94",
+    "db/postHistory.parquet": "ceb2680328d30b2e5ce57572dcc659446556450481fadab4e6384a35979ec8ec",
+    "db/postLinks.parquet": "a3b6f7fcd52115004bed2e077a842e3e625c19cec838daed77941990195ce40d",
+    "db/users.parquet": "6326edcecdc02f0364114a12d8ea602b01e9b23798f3a71ca6d884030712e96f",
+    "db/posts.parquet": "a49e3c5e55e45212230c6ad290bb352930e9a4dc4a3a9882b36121a0566fbd3b",
+    "db/votes.parquet": "f2f90de004bfc41f187e8c43dab472e227480914261acf63af7d4c57e06f8e99",
+    "tasks/post-votes/train.parquet": "eebf689a262aa8237656c0b31d27ebf992c691a1060a02dafe6b238fa3f96009",
+    "tasks/post-votes/val.parquet": "fab4bc3278a789744bf8f8d5a85d93afad755882d4e719fe78ccd415068fff90"
+  },
+  "relbench_commit": "25cca45dd7a7cd2e17e116bd44a7951ebbdc06d0",
+  "example_sha256": {
+    "model.py": "e119d8578b9c7f3dd90e59801959483fdde6f503def8597edb5e57a90b6fec44",
+    "text_embedder.py": "b0e168758e3ddd1058f58151067c4ec5be255ba431ceb5d88115282bf824684c"
+  },
+  "glove_revision": "e5e8fec6971be8960cfaa853a77a6ddc62a265d7",
+  "glove_sha256": {
+    "config_sentence_transformers.json": "b8c64b5cece00d8424b4896ea75b512b6008576088497609dfeb6bd63e6d36b8",
+    "modules.json": "e9040e0e962f4ec335e8c3d014e9db082a465c8e2729b62226cb1e6eb3ec156b",
+    "0_WordEmbeddings/model.safetensors": "abceea64fb805a48bef99368c5c5596c291830117653069628691c503f2bb217",
+    "0_WordEmbeddings/whitespacetokenizer_config.json": "f00d3c04e20e878a5894ba707fd733edd524bbf816a314d36465e50b546cd9a7",
+    "0_WordEmbeddings/wordembedding_config.json": "cec5c7a31fd291fd570d4b7f108b327f4bf9e3b08af56ee57256c923ab842f18",
+    "1_Pooling/config.json": "6bcd59831fb58cc6ecc2fb04bd03ae6f693452ad2826716e59ec2361185687e6"
+  },
+  "trainer_sha256": "11c901701e9b74579c1ccbe6b64ce36135725386f2c33fb40d197aff5b09b91c",
+  "runtime": {
+    "relbench": "3.1.0",
+    "torch": "2.9.0+cpu",
+    "torch-geometric": "2.8.1",
+    "pyg-lib": "0.7.0+pt29cpu",
+    "pytorch-frame": "0.3.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1",
+    "sentence-transformers": "6.3.0",
+    "transformers": "5.24.1"
+  },
+  "device": "cpu",
+  "torch_threads": 4,
+  "graph_horizon": "2021-01-01T00:00:00",
+  "nodes_per_type": {
+    "badges": 463463,
+    "votes": 1317876,
+    "users": 255360,
+    "comments": 623967,
+    "posts": 333893,
+    "postLinks": 77337,
+    "postHistory": 1175368
+  },
+  "feature_columns": {
+    "badges": {
+      "categorical": [
+        "Class",
+        "TagBased"
+      ],
+      "timestamp": [
+        "Date"
+      ],
+      "embedding": [
+        "Name"
+      ]
+    },
+    "votes": {
+      "numerical": [
+        "VoteTypeId"
+      ],
+      "timestamp": [
+        "CreationDate"
+      ]
+    },
+    "users": {
+      "numerical": [
+        "AccountId"
+      ],
+      "timestamp": [
+        "CreationDate"
+      ],
+      "embedding": [
+        "AboutMe",
+        "DisplayName",
+        "Location",
+        "WebsiteUrl"
+      ]
+    },
+    "comments": {
+      "categorical": [
+        "ContentLicense"
+      ],
+      "timestamp": [
+        "CreationDate"
+      ],
+      "embedding": [
+        "Text",
+        "UserDisplayName"
+      ]
+    },
+    "posts": {
+      "numerical": [
+        "PostTypeId"
+      ],
+      "categorical": [
+        "ContentLicense"
+      ],
+      "timestamp": [
+        "CreationDate"
+      ],
+      "embedding": [
+        "Body",
+        "OwnerDisplayName",
+        "Tags",
+        "Title"
+      ]
+    },
+    "postLinks": {
+      "categorical": [
+        "LinkTypeId"
+      ],
+      "timestamp": [
+        "CreationDate"
+      ]
+    },
+    "postHistory": {
+      "numerical": [
+        "PostHistoryTypeId"
+      ],
+      "categorical": [
+        "ContentLicense"
+      ],
+      "timestamp": [
+        "CreationDate"
+      ],
+      "embedding": [
+        "Comment",
+        "RevisionGUID",
+        "Text",
+        "UserDisplayName"
+      ]
+    }
+  },
+  "configuration": {
+    "channels": 128,
+    "aggr": "sum",
+    "gnn": "sage",
+    "num_layers": 2,
+    "sampler": "NeighborLoader",
+    "fanouts": [
+      128,
+      64
+    ],
+    "temporal_strategy": "uniform",
+    "seed": 42,
+    "batch_size": 512,
+    "lr": 0.005,
+    "loss": "l1",
+    "epochs": 10,
+    "train_steps_per_epoch": 2001,
+    "selection_metric": "nmae",
+    "prediction_clamp": [
+      0.0,
+      1.0
+    ],
+    "nmae_train_std": 0.5104212106119147
+  },
+  "train_rows": 2454038,
+  "validation_rows": 156230,
+  "setup_seconds": 254.0748523999937,
+  "probe": true,
+  "complete": true,
+  "history": [
+    {
+      "epoch": 1,
+      "l1_train_loss": 1.0752665549516678,
+      "train_steps": 2,
+      "train_rows": 1024,
+      "train_seconds": 7.327441600034945,
+      "val_steps": 2,
+      "val_rows": 1024,
+      "val_seconds": 4.515821999986656
+    }
+  ]
+}

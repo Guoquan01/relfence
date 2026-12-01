@@ -25,8 +25,8 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def sources(directory, manifest):
-    base = f"{manifest['dataset_url']}/resolve/{manifest['dataset_revision']}/rel-event"
+def sources(directory, manifest, dataset="rel-event"):
+    base = f"{manifest['dataset_url']}/resolve/{manifest['dataset_revision']}/{dataset}"
     for file, expected in manifest["sha256"].items():
         path = directory / file
         if not path.exists():

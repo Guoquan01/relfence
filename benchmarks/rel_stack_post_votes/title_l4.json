@@ -1,0 +1,57 @@
+{
+  "cases": {
+    "as_of": {
+      "exit_code": 0,
+      "selected_revision_id": 2043,
+      "verdict": "PASS"
+    },
+    "missing_version": {
+      "exit_code": 2,
+      "reason": "Missing or ambiguous row, foreign-key join or version history for path post_titles",
+      "selected_revision_id": null,
+      "verdict": "INSUFFICIENT_EVIDENCE"
+    },
+    "snapshot": {
+      "exit_code": 1,
+      "offending_row": {
+        "available_at": "2010-07-30T00:55:20.603000Z",
+        "delta_seconds": 49733545.83,
+        "primary_key": {
+          "post_id": "974"
+        },
+        "table": "post_titles",
+        "valid_from": "2022-04-29T14:52:25.830000Z",
+        "valid_to": null
+      },
+      "repro_duckdb_sql": "SET TimeZone = 'UTC';\nSELECT CAST(r0.\"post_id\" AS VARCHAR) AS hop_0_pk, CAST(r0.\"created_at\" AS TIMESTAMPTZ) AS available_at, TIMESTAMPTZ '2020-10-01T00:00:00Z' AS prediction_cutoff, CAST(r0.\"valid_from\" AS TIMESTAMPTZ) AS valid_from, CAST(r0.\"valid_to\" AS TIMESTAMPTZ) AS valid_to, epoch(CAST(r0.\"valid_from\" AS TIMESTAMPTZ) - TIMESTAMPTZ '2020-10-01T00:00:00Z') AS delta_seconds\nFROM read_parquet('post_titles.parquet') AS r0\nWHERE CAST(r0.\"post_id\" AS VARCHAR) = '974' AND CAST(r0.\"valid_from\" AS TIMESTAMPTZ) = TIMESTAMPTZ '2022-04-29T14:52:25.830000Z' AND CAST(r0.\"valid_from\" AS TIMESTAMPTZ) >= TIMESTAMPTZ '2020-10-01T00:00:00Z';",
+      "selected_revision_id": 1333256,
+      "sql_replay_rows": 1,
+      "verdict": "FAIL_LEAKAGE",
+      "violation_code": "L4"
+    }
+  },
+  "dataset_revision": "21d7284df2a9621c71f21bc4a1a30b7e8effb8dd",
+  "post_creation_time_utc": "2010-07-30T00:55:20.603000Z",
+  "post_id": 974,
+  "source_sha256": {
+    "db/postHistory.parquet": "ceb2680328d30b2e5ce57572dcc659446556450481fadab4e6384a35979ec8ec",
+    "db/posts.parquet": "a49e3c5e55e45212230c6ad290bb352930e9a4dc4a3a9882b36121a0566fbd3b",
+    "tasks/post-votes/val.parquet": "fab4bc3278a789744bf8f8d5a85d93afad755882d4e719fe78ccd415068fff90"
+  },
+  "task": "rel-stack/post-votes",
+  "title_versions": [
+    {
+      "revision_id": 2043,
+      "title": "Questions about KL divergence?",
+      "valid_from_utc": "2010-07-30T00:55:20.603000Z",
+      "valid_to_utc": "2022-04-29T14:52:25.830000Z"
+    },
+    {
+      "revision_id": 1333256,
+      "title": "How to interpret KL divergence quantitatively?",
+      "valid_from_utc": "2022-04-29T14:52:25.830000Z",
+      "valid_to_utc": null
+    }
+  ],
+  "validation_cutoff_utc": "2020-10-01T00:00:00Z"
+}

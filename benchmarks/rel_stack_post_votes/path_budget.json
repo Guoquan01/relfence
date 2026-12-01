@@ -1,0 +1,273 @@
+{
+  "dataset_revision": "21d7284df2a9621c71f21bc4a1a30b7e8effb8dd",
+  "graph": {
+    "built_through": "2021-01-01T00:00:00Z",
+    "nodes_per_type": {
+      "badges": 463463,
+      "comments": 623967,
+      "postHistory": 1175368,
+      "postLinks": 77337,
+      "posts": 333893,
+      "users": 255360,
+      "votes": 1317876
+    }
+  },
+  "model_batch_sha256": "5b50f3e41dad9f3d8f0c2c8291056fd2406f3751cfb63b31ffff845eb95371f5",
+  "post_24_control": {
+    "captured_directed_edges": 314,
+    "captured_nodes": 242,
+    "covered_directed_edges": 314,
+    "input_jsonl_bytes": 52529,
+    "lineage_jsonl_bytes": 79760,
+    "one_hop_walks": 61,
+    "post_id": 24,
+    "total_jsonl_bytes": 132289,
+    "total_walks": 314,
+    "two_hop_returns_to_seed": 61,
+    "two_hop_walks": 253
+  },
+  "projection": {
+    "byte_scope": "compact UTF-8 audit input and lineage JSONL with LF; excludes source tables, manifests and reports",
+    "interval": "normal approximation with finite-population correction within each stratum",
+    "method": "sum of stratum sample means multiplied by stratum population sizes",
+    "metrics": {
+      "input_jsonl_bytes": {
+        "approximate_95_percent_total_interval": [
+          2848207878,
+          3163919862
+        ],
+        "estimated_validation_mean": 19241.27,
+        "estimated_validation_total": 3006063870,
+        "max": 198577,
+        "mean": 19241.33,
+        "min": 3025,
+        "p50": 12442,
+        "p95": 52110,
+        "p99": 63796,
+        "sum": 19703120
+      },
+      "lineage_jsonl_bytes": {
+        "approximate_95_percent_total_interval": [
+          4377058674,
+          4869821052
+        ],
+        "estimated_validation_mean": 29593.8,
+        "estimated_validation_total": 4623439863,
+        "max": 299673,
+        "mean": 29593.89,
+        "min": 4418,
+        "p50": 18811,
+        "p95": 81709,
+        "p99": 99477,
+        "sum": 30304143
+      },
+      "one_hop_walks": {
+        "approximate_95_percent_total_interval": [
+          1972571,
+          2236164
+        ],
+        "estimated_validation_mean": 13.47,
+        "estimated_validation_total": 2104367,
+        "max": 249,
+        "mean": 13.47,
+        "min": 4,
+        "p50": 11,
+        "p95": 29,
+        "p99": 55,
+        "sum": 13793
+      },
+      "total_jsonl_bytes": {
+        "approximate_95_percent_total_interval": [
+          7225318985,
+          8033688482
+        ],
+        "estimated_validation_mean": 48835.07,
+        "estimated_validation_total": 7629503733,
+        "max": 498250,
+        "mean": 48835.22,
+        "min": 7443,
+        "p50": 31294,
+        "p95": 133819,
+        "p99": 163273,
+        "sum": 50007263
+      },
+      "total_walks": {
+        "approximate_95_percent_total_interval": [
+          16053363,
+          17840511
+        ],
+        "estimated_validation_mean": 108.47,
+        "estimated_validation_total": 16946937,
+        "max": 1151,
+        "mean": 108.47,
+        "min": 17,
+        "p50": 70,
+        "p95": 294,
+        "p99": 358,
+        "sum": 111078
+      },
+      "two_hop_walks": {
+        "approximate_95_percent_total_interval": [
+          14017074,
+          15668065
+        ],
+        "estimated_validation_mean": 95.0,
+        "estimated_validation_total": 14842569,
+        "max": 902,
+        "mean": 95.0,
+        "min": 12,
+        "p50": 58,
+        "p95": 279,
+        "p99": 329,
+        "sum": 97285
+      }
+    }
+  },
+  "runtime": {
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1",
+    "pyg-lib": "0.7.0+pt29cpu",
+    "pytorch-frame": "0.3.0",
+    "relbench": "3.1.0",
+    "torch": "2.9.0+cpu",
+    "torch-geometric": "2.8.1"
+  },
+  "sample_measurements_sha256": "5ecf1be7a68150e0ca1c8e3d4b621a4551868963f1c873c879f584e5f6b7a6c3",
+  "sample_size": 1024,
+  "sampler": {
+    "batch_size": 1,
+    "class": "torch_geometric.loader.NeighborLoader",
+    "disjoint": true,
+    "num_neighbors": [
+      128,
+      64
+    ],
+    "num_workers": 0,
+    "random_seed": 42,
+    "shuffle": false,
+    "subgraph_type": "directional",
+    "temporal_strategy": "uniform",
+    "time_attr": "time"
+  },
+  "selection": {
+    "method": "simple random sampling without replacement within nearly equal-size PostId strata",
+    "python_random_seed": 1729,
+    "strata": [
+      {
+        "max_post_id": 49573,
+        "min_post_id": 0,
+        "population": 19528,
+        "sample_size": 128,
+        "sample_sums": {
+          "input_jsonl_bytes": 3778611,
+          "lineage_jsonl_bytes": 5795744,
+          "one_hop_walks": 3059,
+          "total_jsonl_bytes": 9574355,
+          "total_walks": 21593,
+          "two_hop_walks": 18534
+        }
+      },
+      {
+        "max_post_id": 90923,
+        "min_post_id": 49576,
+        "population": 19529,
+        "sample_size": 128,
+        "sample_sums": {
+          "input_jsonl_bytes": 2713303,
+          "lineage_jsonl_bytes": 4189386,
+          "one_hop_walks": 1810,
+          "total_jsonl_bytes": 6902689,
+          "total_walks": 15422,
+          "two_hop_walks": 13612
+        }
+      },
+      {
+        "max_post_id": 130482,
+        "min_post_id": 90926,
+        "population": 19529,
+        "sample_size": 128,
+        "sample_sums": {
+          "input_jsonl_bytes": 2482494,
+          "lineage_jsonl_bytes": 3811974,
+          "one_hop_walks": 1783,
+          "total_jsonl_bytes": 6294468,
+          "total_walks": 13964,
+          "two_hop_walks": 12181
+        }
+      },
+      {
+        "max_post_id": 169702,
+        "min_post_id": 130484,
+        "population": 19529,
+        "sample_size": 128,
+        "sample_sums": {
+          "input_jsonl_bytes": 2400410,
+          "lineage_jsonl_bytes": 3679105,
+          "one_hop_walks": 1763,
+          "total_jsonl_bytes": 6079515,
+          "total_walks": 13468,
+          "two_hop_walks": 11705
+        }
+      },
+      {
+        "max_post_id": 208473,
+        "min_post_id": 169703,
+        "population": 19528,
+        "sample_size": 128,
+        "sample_sums": {
+          "input_jsonl_bytes": 2276484,
+          "lineage_jsonl_bytes": 3510420,
+          "one_hop_walks": 1412,
+          "total_jsonl_bytes": 5786904,
+          "total_walks": 12748,
+          "two_hop_walks": 11336
+        }
+      },
+      {
+        "max_post_id": 248120,
+        "min_post_id": 208477,
+        "population": 19529,
+        "sample_size": 128,
+        "sample_sums": {
+          "input_jsonl_bytes": 2177493,
+          "lineage_jsonl_bytes": 3358221,
+          "one_hop_walks": 1353,
+          "total_jsonl_bytes": 5535714,
+          "total_walks": 12195,
+          "two_hop_walks": 10842
+        }
+      },
+      {
+        "max_post_id": 287250,
+        "min_post_id": 248121,
+        "population": 19529,
+        "sample_size": 128,
+        "sample_sums": {
+          "input_jsonl_bytes": 2022044,
+          "lineage_jsonl_bytes": 3114026,
+          "one_hop_walks": 1322,
+          "total_jsonl_bytes": 5136070,
+          "total_walks": 11324,
+          "two_hop_walks": 10002
+        }
+      },
+      {
+        "max_post_id": 324980,
+        "min_post_id": 287255,
+        "population": 19529,
+        "sample_size": 128,
+        "sample_sums": {
+          "input_jsonl_bytes": 1852281,
+          "lineage_jsonl_bytes": 2845267,
+          "one_hop_walks": 1291,
+          "total_jsonl_bytes": 4697548,
+          "total_walks": 10364,
+          "two_hop_walks": 9073
+        }
+      }
+    ]
+  },
+  "task": "rel-stack/post-votes",
+  "validation_cutoff": "2020-10-01T00:00:00Z",
+  "validation_population": 156230
+}

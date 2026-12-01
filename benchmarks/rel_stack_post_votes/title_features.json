@@ -1,0 +1,18 @@
+{
+  "field": "Title",
+  "version_pairs": 836,
+  "cached_matches_snapshot": 836,
+  "cached_distinct_from_asof": 429,
+  "absolute_tolerance": 1e-05,
+  "max_cache_snapshot_residual": 5.960464477539063e-08,
+  "posts_cache_sha256": "df59e93d394de38079bb394c343215bf209384ee4ea9ed96301552253a39f2f2",
+  "example": {
+    "post_id": 974,
+    "cutoff": "2020-10-01 00:00:00",
+    "post_created": "2010-07-30 00:55:20.603000",
+    "asof_revision_id": 2043,
+    "future_revision_id": 1333256,
+    "future_revision_time": "2022-04-29 14:52:25.830000",
+    "cached_asof_max_abs_diff": 0.593755841255188
+  }
+}

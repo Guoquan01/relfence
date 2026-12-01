@@ -1,0 +1,18 @@
+{
+  "field": "Tags",
+  "version_pairs": 4319,
+  "cached_matches_snapshot": 4319,
+  "cached_distinct_from_asof": 671,
+  "absolute_tolerance": 1e-05,
+  "max_cache_snapshot_residual": 0.0,
+  "posts_cache_sha256": "df59e93d394de38079bb394c343215bf209384ee4ea9ed96301552253a39f2f2",
+  "example": {
+    "post_id": 414,
+    "cutoff": "2020-10-01 00:00:00",
+    "post_created": "2010-07-21 15:13:21.493000",
+    "asof_revision_id": 870,
+    "future_revision_id": 1218006,
+    "future_revision_time": "2021-04-27 18:32:58.423000",
+    "cached_asof_max_abs_diff": 1.3765000104904175
+  }
+}
