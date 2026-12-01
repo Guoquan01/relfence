@@ -33,33 +33,33 @@
     "metrics": {
       "input_jsonl_bytes": {
         "approximate_95_percent_total_interval": [
-          2848643296,
-          3164477051
+          2848207878,
+          3163919862
         ],
-        "estimated_validation_mean": 19244.45,
-        "estimated_validation_total": 3006560174,
+        "estimated_validation_mean": 19241.27,
+        "estimated_validation_total": 3006063870,
         "max": 198577,
-        "mean": 19244.5,
+        "mean": 19241.33,
         "min": 3025,
         "p50": 12442,
-        "p95": 52157,
+        "p95": 52110,
         "p99": 63796,
-        "sum": 19706373
+        "sum": 19703120
       },
       "lineage_jsonl_bytes": {
         "approximate_95_percent_total_interval": [
-          4377492881,
-          4870379453
+          4377058674,
+          4869821052
         ],
-        "estimated_validation_mean": 29596.98,
-        "estimated_validation_total": 4623936167,
+        "estimated_validation_mean": 29593.8,
+        "estimated_validation_total": 4623439863,
         "max": 299673,
-        "mean": 29597.07,
+        "mean": 29593.89,
         "min": 4418,
         "p50": 18811,
-        "p95": 81756,
+        "p95": 81709,
         "p99": 99477,
-        "sum": 30307396
+        "sum": 30304143
       },
       "one_hop_walks": {
         "approximate_95_percent_total_interval": [
@@ -78,18 +78,18 @@
       },
       "total_jsonl_bytes": {
         "approximate_95_percent_total_interval": [
-          7226188328,
-          8034804353
+          7225318985,
+          8033688482
         ],
-        "estimated_validation_mean": 48841.43,
-        "estimated_validation_total": 7630496341,
+        "estimated_validation_mean": 48835.07,
+        "estimated_validation_total": 7629503733,
         "max": 498250,
-        "mean": 48841.57,
+        "mean": 48835.22,
         "min": 7443,
         "p50": 31294,
-        "p95": 133913,
+        "p95": 133819,
         "p99": 163273,
-        "sum": 50013769
+        "sum": 50007263
       },
       "total_walks": {
         "approximate_95_percent_total_interval": [
@@ -132,7 +132,7 @@
     "torch": "2.9.0+cpu",
     "torch-geometric": "2.8.1"
   },
-  "sample_measurements_sha256": "3e54b902d2a0ff6587ec4a852cbad92e2474f9d8a49f72851dd3cd21fd6d81ec",
+  "sample_measurements_sha256": "5ecf1be7a68150e0ca1c8e3d4b621a4551868963f1c873c879f584e5f6b7a6c3",
   "sample_size": 1024,
   "sampler": {
     "batch_size": 1,
@@ -159,10 +159,10 @@
         "population": 19528,
         "sample_size": 128,
         "sample_sums": {
-          "input_jsonl_bytes": 3779510,
-          "lineage_jsonl_bytes": 5796643,
+          "input_jsonl_bytes": 3778611,
+          "lineage_jsonl_bytes": 5795744,
           "one_hop_walks": 3059,
-          "total_jsonl_bytes": 9576153,
+          "total_jsonl_bytes": 9574355,
           "total_walks": 21593,
           "two_hop_walks": 18534
         }
@@ -173,10 +173,10 @@
         "population": 19529,
         "sample_size": 128,
         "sample_sums": {
-          "input_jsonl_bytes": 2713828,
-          "lineage_jsonl_bytes": 4189911,
+          "input_jsonl_bytes": 2713303,
+          "lineage_jsonl_bytes": 4189386,
           "one_hop_walks": 1810,
-          "total_jsonl_bytes": 6903739,
+          "total_jsonl_bytes": 6902689,
           "total_walks": 15422,
           "two_hop_walks": 13612
         }
@@ -187,10 +187,10 @@
         "population": 19529,
         "sample_size": 128,
         "sample_sums": {
-          "input_jsonl_bytes": 2482907,
-          "lineage_jsonl_bytes": 3812387,
+          "input_jsonl_bytes": 2482494,
+          "lineage_jsonl_bytes": 3811974,
           "one_hop_walks": 1783,
-          "total_jsonl_bytes": 6295294,
+          "total_jsonl_bytes": 6294468,
           "total_walks": 13964,
           "two_hop_walks": 12181
         }
@@ -201,10 +201,10 @@
         "population": 19529,
         "sample_size": 128,
         "sample_sums": {
-          "input_jsonl_bytes": 2400712,
-          "lineage_jsonl_bytes": 3679407,
+          "input_jsonl_bytes": 2400410,
+          "lineage_jsonl_bytes": 3679105,
           "one_hop_walks": 1763,
-          "total_jsonl_bytes": 6080119,
+          "total_jsonl_bytes": 6079515,
           "total_walks": 13468,
           "two_hop_walks": 11705
         }
@@ -215,10 +215,10 @@
         "population": 19528,
         "sample_size": 128,
         "sample_sums": {
-          "input_jsonl_bytes": 2276550,
-          "lineage_jsonl_bytes": 3510486,
+          "input_jsonl_bytes": 2276484,
+          "lineage_jsonl_bytes": 3510420,
           "one_hop_walks": 1412,
-          "total_jsonl_bytes": 5787036,
+          "total_jsonl_bytes": 5786904,
           "total_walks": 12748,
           "two_hop_walks": 11336
         }
@@ -229,10 +229,10 @@
         "population": 19529,
         "sample_size": 128,
         "sample_sums": {
-          "input_jsonl_bytes": 2177848,
-          "lineage_jsonl_bytes": 3358576,
+          "input_jsonl_bytes": 2177493,
+          "lineage_jsonl_bytes": 3358221,
           "one_hop_walks": 1353,
-          "total_jsonl_bytes": 5536424,
+          "total_jsonl_bytes": 5535714,
           "total_walks": 12195,
           "two_hop_walks": 10842
         }
@@ -243,10 +243,10 @@
         "population": 19529,
         "sample_size": 128,
         "sample_sums": {
-          "input_jsonl_bytes": 2022419,
-          "lineage_jsonl_bytes": 3114401,
+          "input_jsonl_bytes": 2022044,
+          "lineage_jsonl_bytes": 3114026,
           "one_hop_walks": 1322,
-          "total_jsonl_bytes": 5136820,
+          "total_jsonl_bytes": 5136070,
           "total_walks": 11324,
           "two_hop_walks": 10002
         }
@@ -257,10 +257,10 @@
         "population": 19529,
         "sample_size": 128,
         "sample_sums": {
-          "input_jsonl_bytes": 1852599,
-          "lineage_jsonl_bytes": 2845585,
+          "input_jsonl_bytes": 1852281,
+          "lineage_jsonl_bytes": 2845267,
           "one_hop_walks": 1291,
-          "total_jsonl_bytes": 4698184,
+          "total_jsonl_bytes": 4697548,
           "total_walks": 10364,
           "two_hop_walks": 9073
         }

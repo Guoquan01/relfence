@@ -96,7 +96,7 @@ python -c 'import duckdb, json; print(duckdb.connect().execute(json.load(open("i
 
 ## Feature preprocessing and regression evaluation
 
-The path-budget experiment sampled 128 questions in each of eight equal-size PostId strata, using the same temporal sampler as the post-24 capture. The 1,024 validation seeds yielded 97,285 two-hop walks. Across all 156,230 questions the estimate is 14.84 million two-hop walks, or 16.95 million including one-hop walks. Writing both audit records and lineage in compact JSONL would use about 7.63 GB (approximate 95% sampling interval 7.23–8.04 GB). These figures cover a single pass with one sampled neighborhood per prediction. Generate the full export in batches. [Measured estimates and sampling design](./path_budget.json)
+The path-budget experiment sampled 128 questions in each of eight equal-size PostId strata, using the same temporal sampler as the post-24 capture. The 1,024 validation seeds yielded 97,285 two-hop walks. Across all 156,230 questions the estimate is 14.84 million two-hop walks, or 16.95 million including one-hop walks. Writing both audit records and lineage in compact JSONL would use about 7.63 GB (approximate 95% sampling interval 7.23–8.03 GB). These figures cover a single pass with one sampled neighborhood per prediction. Two separate processes reproduced the receipt byte for byte with one Torch CPU thread. Generate the full export in batches. [Measured estimates and sampling design](./path_budget.json)
 
 ```sh
 python benchmarks/rel_stack_post_votes/measure_path_budget.py --source-dir ./data/rel-stack --out ./path-budget.json

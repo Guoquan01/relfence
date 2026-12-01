@@ -102,7 +102,8 @@ def measure(source_dir):
         raise ValueError(f"Expected the pinned model-batch runtime, got {runtime}")
 
     settings = baseline["sampler"]
-    torch.set_num_threads(2)
+    # The pinned CPU sampler gave byte-identical budget receipts with one thread.
+    torch.set_num_threads(1)
     dataset = load_dataset(source_dir)
     task = dataset.load_task("post-votes")
     val = task.get_table("val")
