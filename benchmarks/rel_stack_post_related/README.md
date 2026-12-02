@@ -1,0 +1,11 @@
+# Historical retraining on related-post recommendation
+
+## Comparison fixed before scoring
+
+We chose `rel-stack/post-post-related` because the target is a directed link between two existing posts. Both endpoints have independently timestamped edits. The task changes the outcome from an upvote count to a ranked list, while retaining the source archive whose revision semantics we can check. The experiment uses a supervised lexical ranker so historical features participate in fitting as well as inference. It tests a second task and model in the same database. [Pinned task definition](https://huggingface.co/datasets/stanford-star/relbench-v1/blob/21d7284df2a9621c71f21bc4a1a30b7e8effb8dd/rel-stack/tasks/post-post-related/manifest.yaml)
+
+For each official anchor, rank destinations created by that time. Fit two models on the same official training queries, using the same positive pairs, negative pairs, random seed 42, objective and hyperparameters. The snapshot model sees the archived Title and Tags. The historical model sees the last unambiguous values available by each query's anchor. A field without adequate version evidence is masked in both arms. The comparison estimates the effect of value substitutions on matched field coverage. Post creation times and historical link information are common to both arms.
+
+Freeze both fits before scoring the published validation and held-out test splits. Score all four training/input combinations. The primary endpoint is the test-set difference in MAP@100 between the wholly historical and wholly snapshot pipelines. Scoring both fits with historical inputs isolates the retraining effect at deployment. Scoring the snapshot fit twice isolates the inference-time effect. Report the historical link-popularity baseline on the same candidates. Validation is reported separately. No hyperparameter is selected on the held-out scores.
+
+The unit of analysis is an official source-post query. Compute an average precision for each query and use the same draw of queries for both arms of each contrast (10,000 bootstrap replicates, seed 42). Report the observed number of improved, worsened and tied query APs. Intervals describe question resampling conditional on this dataset and these fits. Graph relationships and uncertainty across training seeds are outside those intervals.
