@@ -31,8 +31,15 @@ from train_graphsage import make_loader, verify_hashes
 
 
 ARMS = {"votes": "A_vote", "comments": "B_comment_bridge"}
+MATCHED_CONDITIONS = ("original", "historical", "future")
+CONDITIONS = ("unmodified_sampler", *MATCHED_CONDITIONS, "train_median_zero")
+CONTRASTS = (
+    ("original", "unmodified_sampler"), ("historical", "original"),
+    ("future", "original"), ("future", "historical"),
+)
 CHANGED_THRESHOLD = 1e-8
 BOOTSTRAP_RESAMPLES = 10_000
+BOOTSTRAP_BATCH_SIZE = 16
 
 
 def event_candidates(source_dir, cutoff, end):
@@ -79,7 +86,10 @@ def event_candidates(source_dir, cutoff, end):
                 "has_eligible_kind_of_future_event": len(future_posts),
                 "has_two_historical_siblings_in_source": len(by_post),
             }
-    return candidates, pool_counts
+        train_median = db.execute("""
+            SELECT median(popularity) FROM read_parquet('tasks/post-votes/train.parquet')
+        """).fetchone()[0]
+    return candidates, pool_counts, train_median
 
 
 def mmap_features(data, task, cache_dir, receipt):
@@ -188,16 +198,47 @@ def swap_event(sample, table, slot, event, signature):
     return result
 
 
-def predict(loader, model, sample, clamp):
+def isolate_seed(sample, seed):
+    # Temporal sampling disjoins the seeds. Keep the original order within each
+    # hop, and reindex the filtered edges into the seed's local node arrays.
+    result = copy(sample)
+    node_keep = {kind: batch == seed for kind, batch in sample.batch.items()}
+    local_index = {kind: mask.cumsum(0) - 1 for kind, mask in node_keep.items()}
+    result.node = {kind: ids[node_keep[kind]] for kind, ids in sample.node.items()}
+    result.batch = {kind: torch.zeros_like(ids) for kind, ids in result.node.items()}
+    result.num_sampled_nodes = {
+        kind: [int(part.sum()) for part in mask.split(sample.num_sampled_nodes[kind])]
+        for kind, mask in node_keep.items()
+    }
+    result.row, result.col, result.edge, result.num_sampled_edges = {}, {}, {}, {}
+    for edge_type, row in sample.row.items():
+        source, _, destination = edge_type
+        col = sample.col[edge_type]
+        edge_keep = node_keep[source][row]
+        result.row[edge_type] = local_index[source][row[edge_keep]]
+        result.col[edge_type] = local_index[destination][col[edge_keep]]
+        result.edge[edge_type] = sample.edge[edge_type][edge_keep]
+        result.num_sampled_edges[edge_type] = [
+            int(part.sum()) for part in edge_keep.split(sample.num_sampled_edges[edge_type])
+        ]
+    result.metadata = tuple(value[seed:seed + 1] for value in sample.metadata)
+    return result
+
+
+def predict_raw(loader, model, sample):
     # The PyG filter fills omitted node and edge types in the input dictionaries.
     output = copy(sample)
     output.node, output.row, output.col, output.edge = (
         dict(sample.node), dict(sample.row), dict(sample.col), dict(sample.edge)
     )
     batch = loader.filter_fn(output)
-    value = model(batch, "posts").item()
-    if not np.isfinite(value):
-        raise ValueError("GraphSAGE returned a nonfinite prediction")
+    values = model(batch, "posts").reshape(-1).numpy().astype(np.float64)
+    if len(values) != len(sample.metadata[0]) or not np.isfinite(values).all():
+        raise ValueError("GraphSAGE did not return one finite prediction per seed")
+    return values
+
+
+def prediction_record(value, clamp):
     return {"raw": value, "clamped": float(np.clip(value, *clamp))}
 
 
@@ -208,7 +249,7 @@ def evaluate_pair(loader, model, sample, table, pair, clamp, unmodified):
     preds = {"unmodified_sampler": unmodified}
     for name, event in (("original", original), ("historical", historical), ("future", future)):
         condition = swap_event(base, table, matched_slot, event, signature)
-        preds[name] = predict(loader, model, condition, clamp)
+        preds[name] = prediction_record(predict_raw(loader, model, condition).item(), clamp)
 
     return {
         "post_id": sample.node["posts"][0].item(), "cutoff": utc_time(sample.metadata[1].item()),
@@ -230,41 +271,170 @@ def evaluate_pair(loader, model, sample, table, pair, clamp, unmodified):
     }
 
 
-def summarize_pairs(pairs, train_std):
-    labels = np.asarray([pair["label"] for pair in pairs])
-    predictions = {
-        name: np.asarray([pair["predictions"][name]["clamped"] for pair in pairs])
-        for name in ("unmodified_sampler", "original", "historical", "future")
-    }
-    errors = {name: np.abs(pred - labels) for name, pred in predictions.items()}
-    errors["train_median_zero"] = np.abs(labels)
-    changed = np.abs(predictions["future"] - predictions["historical"]) > CHANGED_THRESHOLD
+def bootstrap_means(errors):
+    count, columns = errors.shape
+    means = np.empty((BOOTSTRAP_RESAMPLES, columns))
     rng = np.random.default_rng(RANDOM_SEED)
-    stats = {}
-    for name, mask in (("eligible_pairs", np.ones(len(pairs), dtype=bool)),
-                       ("changed_clamped_prediction", changed),
-                       ("positive_label", labels > 0), ("zero_label", labels == 0)):
-        future = errors["future"][mask]
-        delta = future - errors["historical"][mask]
-        count = delta.size
-        interval = None
-        if count >= 2:
-            bootstrap = np.concatenate([
-                rng.choice(delta, size=(100, count), replace=True).mean(axis=1)
-                for _ in range(BOOTSTRAP_RESAMPLES // 100)
-            ])
-            interval = np.quantile(bootstrap, [0.025, 0.975]).tolist()
-        mae = {kind: float(values[mask].mean()) if count else None for kind, values in errors.items()}
-        mean = float(delta.mean()) if count else None
-        stats[name] = {
-            "count": count,
-            "mae": mae,
-            "nmae": {kind: value / train_std if count else None for kind, value in mae.items()},
-            "mae_future_minus_historical": mean,
-            "nmae_future_minus_historical": mean / train_std if count else None,
-            "paired_percentile_bootstrap_95_ci": interval,
+    for start in range(0, BOOTSTRAP_RESAMPLES, BOOTSTRAP_BATCH_SIZE):
+        stop = min(start + BOOTSTRAP_BATCH_SIZE, BOOTSTRAP_RESAMPLES)
+        draw = rng.integers(0, count, size=(stop - start, count), dtype=np.int32)
+        # The same sampled validation rows contribute to each condition. Use their
+        # frequencies to avoid materializing a copy of every selected error.
+        frequency = np.asarray([np.bincount(sample, minlength=count) for sample in draw])
+        means[start:stop] = np.einsum("bi,ij->bj", frequency, errors) / count
+    return means
+
+
+def summarize_errors(errors, train_std):
+    count = len(errors)
+    mean = errors.mean(axis=0) if count else None
+    means = bootstrap_means(errors) if count >= 2 else None
+    quantiles = [0.025, 0.975]
+    bounds = np.quantile(means, quantiles, axis=0).T if means is not None else [None] * len(CONDITIONS)
+    contrasts = {}
+    for condition, reference in CONTRASTS:
+        left, right = CONDITIONS.index(condition), CONDITIONS.index(reference)
+        delta = float(mean[left] - mean[right]) if count else None
+        ci = np.quantile(means[:, left] - means[:, right], quantiles) if means is not None else None
+        contrasts[f"{condition}_minus_{reference}"] = {
+            "mae": delta,
+            "nmae": delta / train_std if count else None,
+            "mae_percentile_bootstrap_95_ci": ci.tolist() if ci is not None else None,
+            "nmae_percentile_bootstrap_95_ci": (ci / train_std).tolist() if ci is not None else None,
         }
-    return stats
+    primary = contrasts["future_minus_historical"]
+    return {
+        "count": count,
+        "mae": dict(zip(CONDITIONS, mean.tolist() if count else [None] * len(CONDITIONS))),
+        "nmae": dict(zip(CONDITIONS, (mean / train_std).tolist() if count else [None] * len(CONDITIONS))),
+        "mae_percentile_bootstrap_95_ci": {
+            name: ci.tolist() if ci is not None else None for name, ci in zip(CONDITIONS, bounds)
+        },
+        "nmae_percentile_bootstrap_95_ci": {
+            name: (ci / train_std).tolist() if ci is not None else None for name, ci in zip(CONDITIONS, bounds)
+        },
+        "contrasts": contrasts,
+        "mae_future_minus_historical": primary["mae"],
+        "nmae_future_minus_historical": primary["nmae"],
+        "paired_percentile_bootstrap_95_ci": primary["mae_percentile_bootstrap_95_ci"],
+    }
+
+
+def summarize_cohorts(labels, predictions, train_std, *, paired, smoke=False):
+    masks = {
+        "eligible_pairs" if paired else "all_validation": np.ones(len(labels), dtype=bool),
+        "positive_label" if smoke else "nonzero_label": labels != 0,
+        "zero_label": labels == 0,
+    }
+    if paired:
+        masks["changed_clamped_prediction"] = (
+            np.abs(predictions[:, CONDITIONS.index("future")] - predictions[:, CONDITIONS.index("historical")])
+            > CHANGED_THRESHOLD
+        )
+    error = np.abs(predictions - labels[:, None])
+    return {name: summarize_errors(error[mask], train_std) for name, mask in masks.items()}
+
+
+def measure_policy(rows, arm, clamp, train_median, train_std):
+    labels = rows["label"]
+    matched = rows[f"{arm}_validation_index"]
+    natural = np.clip(rows["unmodified_sampler"], *clamp)
+    # Every nonmatch shares its one natural prediction across all interventions.
+    predictions = np.column_stack([natural] * (1 + len(MATCHED_CONDITIONS)) + [np.full(len(labels), train_median)])
+    for column, name in enumerate(MATCHED_CONDITIONS, start=1):
+        predictions[matched, column] = np.clip(rows[f"{arm}_{name}"], *clamp)
+    return {
+        "paired": summarize_cohorts(labels[matched], predictions[matched], train_std, paired=True),
+        "validation_policy": summarize_cohorts(labels, predictions, train_std, paired=False),
+    }
+
+
+def summarize_smoke(cases, train_median, train_std):
+    labels = np.asarray([case["label"] for case in cases])
+    predictions = np.column_stack([
+        [case["predictions"][name]["clamped"] for case in cases] for name in CONDITIONS[:-1]
+    ] + [np.full(len(labels), train_median)])
+    return summarize_cohorts(labels, predictions, train_std, paired=True, smoke=True)
+
+
+def verify_sample_times(data, sample):
+    anchors = sample.metadata[1]
+    for kind, ids in sample.node.items():
+        if (data[kind].time[ids] > anchors[sample.batch[kind]]).any():
+            raise ValueError(f"The unmodified sample includes a post-cutoff {kind} row")
+
+
+def match_arms(sample, post, candidates, attempts):
+    pairs = {}
+    for table, by_post in candidates.items():
+        if post in by_post:
+            attempts[table] += 1
+            pair = select_pair(sample, table, by_post[post])
+            if pair is not None:
+                pairs[table] = pair
+    return pairs
+
+
+@torch.inference_mode()
+def smoke_predictions(loader, model, posts, index_by_post, candidates, clamp):
+    attempts = Counter()
+    for post in posts:
+        torch.manual_seed(RANDOM_SEED + post)
+        sample = loader.node_sampler.sample_from_nodes(loader.input_data[[index_by_post[post]]])
+        pairs = match_arms(sample, post, candidates, attempts)
+        if len(pairs) == len(ARMS):
+            verify_sample_times(loader.data, sample)
+            natural = prediction_record(predict_raw(loader, model, sample).item(), clamp)
+            return {table: [evaluate_pair(loader, model, sample, table, pair, clamp, natural)]
+                    for table, pair in pairs.items()}, attempts
+    raise RuntimeError("No jointly eligible one-upvote smoke case in the temporal sample")
+
+
+@torch.inference_mode()
+def full_predictions(loader, model, post_ids, labels, candidates, clamp):
+    if not loader.node_sampler.disjoint:
+        raise ValueError("Full validation evaluation requires disjoint temporal samples")
+    natural = np.empty(len(post_ids))
+    rows = {"post_id": post_ids, "label": labels, "unmodified_sampler": natural}
+    results = {table: [] for table in ARMS}
+    attempts = Counter()
+    candidate_posts = set().union(*(groups.keys() for groups in candidates.values()))
+    torch.manual_seed(RANDOM_SEED)
+    rows_seen = 0
+    for step, indices in enumerate(loader.batch_sampler, start=1):
+        sample = loader.node_sampler.sample_from_nodes(loader.input_data[indices])
+        verify_sample_times(loader.data, sample)
+        predictions = predict_raw(loader, model, sample)
+        stop = rows_seen + len(predictions)
+        batch_posts = sample.node["posts"][:len(predictions)].numpy()
+        if (not np.array_equal(sample.metadata[0].numpy(), np.arange(rows_seen, stop))
+                or not np.array_equal(batch_posts, post_ids[rows_seen:stop])):
+            raise ValueError("Natural predictions do not align with published validation row order")
+        natural[rows_seen:stop] = predictions
+        for seed, post in enumerate(batch_posts.tolist()):
+            if post not in candidate_posts:
+                continue
+            isolated = isolate_seed(sample, seed)
+            pairs = match_arms(isolated, post, candidates, attempts)
+            baseline = prediction_record(predictions[seed].item(), clamp)
+            for table, pair in pairs.items():
+                results[table].append(evaluate_pair(loader, model, isolated, table, pair, clamp, baseline))
+        rows_seen = stop
+        if step == 1 or step % 50 == 0 or rows_seen == len(post_ids):
+            print(f"Scored {rows_seen}/{len(post_ids)} validation questions", flush=True)
+    if rows_seen != len(post_ids):
+        raise ValueError("Missing natural predictions for validation rows")
+
+    index_by_post = {post: idx for idx, post in enumerate(post_ids.tolist())}
+    for table, arm in ARMS.items():
+        cases = results[table]
+        matched = np.asarray([index_by_post[case["post_id"]] for case in cases], dtype=np.int64)
+        if any(case["label"] != labels[index] for case, index in zip(cases, matched)):
+            raise ValueError("Matched prediction labels disagree with published validation rows")
+        rows[f"{arm}_validation_index"] = matched
+        for name in MATCHED_CONDITIONS:
+            rows[f"{arm}_{name}"] = np.asarray([case["predictions"][name]["raw"] for case in cases], dtype=np.float64)
+    return rows, results, attempts
 
 
 def run(args):
@@ -286,33 +456,29 @@ def run(args):
         raise ValueError("Checkpoint does not match the temporal sampler configuration")
     verify_hashes(args.source_dir, source_hashes)
 
-    torch.set_num_threads(1)
+    torch.set_num_threads(args.threads)
     dataset = load_dataset(args.source_dir)
     task = dataset.load_task("post-votes")
     validation = task.get_table("val")
-    candidates, pool_counts = event_candidates(
+    candidates, pool_counts, train_median = event_candidates(
         args.source_dir, dataset.val_timestamp.to_pydatetime(),
         (dataset.val_timestamp + task.timedelta).to_pydatetime(),
     )
+    if train_median != 0:
+        raise ValueError("The pinned training median should be zero")
     val_rows = len(validation.df)
-    index_by_post = {post: idx for idx, post in enumerate(validation.df[task.entity_col])}
-    if len(index_by_post) != val_rows or not (validation.df[task.time_col] == dataset.val_timestamp).all():
+    if not validation.df[task.entity_col].is_unique or not (validation.df[task.time_col] == dataset.val_timestamp).all():
         raise ValueError("Expected a single published validation anchor per question")
-    if args.smoke:
-        posts = sorted(
-            post for post in candidates["votes"].keys() & candidates["comments"].keys()
-            if candidates["votes"][post][0][1] == 1
-        )
-    else:
-        posts = sorted(set().union(*(groups.keys() for groups in candidates.values())))
-    print(f"Source candidate questions to sample: {len(posts)}", flush=True)
+    post_ids = validation.df[task.entity_col].to_numpy(dtype=np.int64)
+    labels = validation.df[task.target_col].to_numpy(dtype=np.int64)
 
     db = load_key_time_columns(dataset)
     data, _ = make_pkey_fkey_graph(db, {name: {} for name in db.table_dict})
     del db
     print("Verifying and mapping the trainer's feature cache", flush=True)
     stats, cache_hashes = mmap_features(data, task, args.cache_dir, receipt)
-    loader = make_loader(data, validation, task, batch_size=1)
+    batch_size = 1 if args.smoke else args.batch_size or configuration["batch_size"]
+    loader = make_loader(data, validation, task, batch_size=batch_size)
     model_class = load_model(args.examples_dir)
     model = model_class(
         data=data, col_stats_dict=stats, num_layers=configuration["num_layers"],
@@ -322,53 +488,34 @@ def run(args):
     model.load_state_dict(checkpoint["model_state_dict"], strict=True)
     clamp = configuration["prediction_clamp"]
     train_std = configuration["nmae_train_std"]
-    results = {table: [] for table in ARMS}
-    attempts = Counter()
     print("Running frozen-weights comparisons", flush=True)
-    with torch.inference_mode():
-        for post in posts:
-            torch.manual_seed(RANDOM_SEED + post)
-            sample = loader.node_sampler.sample_from_nodes(loader.input_data[[index_by_post[post]]])
-            pairs = {}
-            for table, by_post in candidates.items():
-                if post in by_post:
-                    attempts[table] += 1
-                    pair = select_pair(sample, table, by_post[post])
-                    if pair is not None:
-                        pairs[table] = pair
-            if not pairs or (args.smoke and len(pairs) != len(ARMS)):
-                continue
-            anchor = sample.metadata[1].item()
-            if any((data[kind].time[indices] > anchor).any() for kind, indices in sample.node.items()):
-                raise ValueError(f"The unmodified graph contains a future row for post {post}")
-            unmodified = predict(loader, model, sample, clamp)
-            for table, pair in pairs.items():
-                results[table].append(evaluate_pair(loader, model, sample, table, pair, clamp, unmodified))
-            if args.smoke:
-                break
-    if args.smoke and not all(results.values()):
-        raise RuntimeError("No jointly eligible one-upvote smoke case in the temporal sample")
+    if args.smoke:
+        posts = sorted(
+            post for post in candidates["votes"].keys() & candidates["comments"].keys()
+            if candidates["votes"][post][0][1] == 1
+        )
+        index_by_post = {post: idx for idx, post in enumerate(post_ids.tolist())}
+        results, attempts = smoke_predictions(loader, model, posts, index_by_post, candidates, clamp)
+    else:
+        rows, results, attempts = full_predictions(loader, model, post_ids, labels, candidates, clamp)
+        print("Computing condition metrics and paired intervals", flush=True)
 
     arms = {}
     for table, arm in ARMS.items():
         counts = pool_counts[table]
-        paired = summarize_pairs(results[table], train_std)
         counts["no_eligible_kind_of_future_event"] = val_rows - counts["has_eligible_kind_of_future_event"]
         counts["future_event_without_two_historical_siblings"] = (
             counts["has_eligible_kind_of_future_event"] - counts["has_two_historical_siblings_in_source"]
         )
         arms[arm] = {"source_population": counts, "sample_attempts": attempts[table],
-                     "paired": paired, "cases": results[table]}
-        if not args.smoke:
+                     "cases": results[table]}
+        if args.smoke:
+            arms[arm]["paired"] = summarize_smoke(results[table], train_median, train_std)
+        else:
             arms[arm]["historical_siblings_without_matching_sample_slots"] = attempts[table] - len(results[table])
-            mean = paired["eligible_pairs"]["mae_future_minus_historical"]
-            delta = (mean or 0.0) * len(results[table]) / val_rows
-            arms[arm]["validation_wide_delta_with_ineligible_unchanged"] = {
-                "count": val_rows, "mae_future_minus_historical": delta,
-                "nmae_future_minus_historical": delta / train_std,
-            }
+            arms[arm].update(measure_policy(rows, arm, clamp, train_median, train_std))
 
-    return {
+    report = {
         "task": manifest["task"], "dataset_revision": manifest["dataset_revision"],
         "source_sha256": source_hashes, "relbench_commit": RELBENCH_COMMIT,
         "example_model_sha256": EXAMPLE_MODEL_HASH, "feature_cache_sha256": cache_hashes,
@@ -376,22 +523,52 @@ def run(args):
         "checkpoint": receipt["checkpoint"], "training_complete": receipt["complete"],
         "smoke": args.smoke, "validation_rows": val_rows,
         "graph_horizon": dataset.test_timestamp.isoformat(), "nmae_train_std": train_std,
+        "train_median": train_median,
         "runtime": {package: version(package) for package in (*receipt["runtime"], "duckdb")},
         "prediction_clamp": clamp, "inference_device": "cpu", "torch_threads": torch.get_num_threads(),
-        "sampler": {"fanouts": NUM_NEIGHBORS, "temporal_strategy": "uniform", "batch_size": 1,
-                    "torch_seed": f"{RANDOM_SEED} + post_id"},
+        "sampler": {
+            "fanouts": NUM_NEIGHBORS, "temporal_strategy": "uniform", "batch_size": batch_size,
+            "torch_seed": f"{RANDOM_SEED} + post_id" if args.smoke else RANDOM_SEED,
+        },
         "contrast": "future absolute error minus historical absolute error",
         "changed_threshold": CHANGED_THRESHOLD, "bootstrap_resamples": BOOTSTRAP_RESAMPLES,
-        "bootstrap_seed": RANDOM_SEED, "arms": arms,
+        "bootstrap_seed": RANDOM_SEED,
+        "bootstrap": {
+            "unit": "validation question", "index_dtype": "int32", "draw_batch_size": BOOTSTRAP_BATCH_SIZE,
+            "draws_shared_within": "arm and cohort", "interval": "two-sided percentile with linear interpolation",
+            "interpretation": "row-resampling variability, with the frozen checkpoint and realized graph samples held fixed",
+        },
+        "arms": arms,
     }
+    if not args.smoke:
+        report["validation_policy"] = (
+            "Every GraphSAGE condition starts with the prediction on the same disjoint unmodified temporal sample. "
+            "Only eligible rows use matched original, historical or future predictions for that arm."
+        )
+        if args.row_artifact is not None:
+            report["row_artifact"] = write_row_artifact(args.row_artifact, rows)
+    return report
+
+
+def write_row_artifact(path, rows):
+    with path.open("wb") as stream:
+        np.savez_compressed(stream, **rows)
+    return {"file": path.name, "sha256": sha256(path)}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source-dir", "examples-dir", "cache-dir", "training-receipt", "checkpoint", "out"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--row-artifact", type=Path, help="Write full-mode per-question predictions as a compressed NPZ")
+    parser.add_argument("--batch-size", type=int, help="Full-mode temporal sample batch size (trainer's by default)")
+    parser.add_argument("--threads", type=int, default=1, help="CPU inference threads")
     parser.add_argument("--smoke", action="store_true", help="Report one joint case with a published label of one")
     args = parser.parse_args()
+    if args.threads < 1 or (args.batch_size is not None and args.batch_size < 1):
+        parser.error("threads and batch size must be positive")
+    if args.row_artifact is not None and (args.smoke or args.row_artifact.resolve() == args.out.resolve()):
+        parser.error("the row artifact requires full mode and a separate output path")
     report = run(args)
     args.out.write_text(json.dumps(report, indent=2, allow_nan=False, default=lambda t: t.isoformat()) + "\n",
                         encoding="utf-8")
