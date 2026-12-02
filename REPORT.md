@@ -1,6 +1,39 @@
-# When a future edit enters a relational prediction
+# When a model reads a future version of an old record
 
-Two experiments on the pinned RelBench Stack Exchange archive trace the same failure from stored text to model behavior. A frozen GraphSAGE model shows how an edit reaches the inputs to neighboring predictions. A second task measures what happens when training examples are also rebuilt at their historical dates. [Regression input audit](#what-changed-when-we-restored-historical-features) · [Held-out ranking experiment](#does-historical-retraining-change-a-held-out-ranking)
+A row can exist before prediction time while the value a model reads from that row is still in the future. We traced this distinction through a question's edited title, the rankings learned from edited posts, and the economic releases used to nowcast real output. The experiments separate a verifiable input violation from its effect on individual predictions and average error. [Output vintages](#can-the-same-check-audit-economic-releases) · [Held-out ranking](#does-historical-retraining-change-a-held-out-ranking) · [Frozen GraphSAGE inputs](#what-changed-when-we-restored-historical-features)
+
+## Can the same check audit economic releases?
+
+For a US real-output nowcast at the end of **1990Q1**, the lagged growth input uses levels from **1989Q4** and **1989Q3**. In the Philadelphia Fed's quarterly workbook, the 1989Q4 numerator is `CU173` in the 1990Q1 vintage and `IH173` in the 2025Q4 vintage. Using both levels from the same vintage gives growth of **0.4993** and **0.7896** annualized log percentage points, respectively. The within-vintage ratio cancels a common rescaling of the dollar base. Revisions and changes in methodology can still affect growth, including the shifts from GNP to GDP and from fixed to chain weights. [Source cells, definitions and hashes](./benchmarks/realtime_output/SOURCE.md)
+
+We replayed both operands of all **139** scored forecasts in two controlled inference scenarios. An observation-date scan flagged **0 of 278** snapshot operands. RelFence flagged **278 of 278** as future versions (`L4`) with the fixed 2025Q4 snapshot and passed **278 of 278** with the forecast-origin versions. An independent point-in-time join reproduced all 278 passing selections. Removing one version pointer from the passing inputs yielded insufficient evidence (`E1`, exit 2). The emitted SQL returned forecast key `1990Q1`, observation key `1989Q4`, and vintage bound `2025-12-31`. The replay then resolved that key and bound to cell `IH173`. The gate audits the versions read at inference. A refit may use a revised value for an older training row if the revision was available by the refit date. [CLI replay](./benchmarks/realtime_output/gate.py) · [Forecast protocol](./benchmarks/realtime_output/README.md)
+
+We fit an expanding autoregression using only mature labels. Training starts with 1980Q1 targets. The nowcast predicts current-quarter growth from the previous quarter's growth. The outcome is always the earliest quarterly archive column containing the two levels required to calculate it. The outcome for 1995Q4 first appears in the 1996Q2 column; its absence from the 1996Q1 column also leaves that nowcast without a lag. This yields **139 of 140** scheduled quarters from 1990Q1 through 2024Q4. We use conservative quarter boundaries for publication ordering. The quarterly columns do not capture every release available during a quarter. [Origin-level data](./benchmarks/realtime_output/forecast_results.csv) · [Forecast replay](./benchmarks/realtime_output/replay.py)
+
+| Training / nowcast inputs | Origins | MAE | RMSE |
+| --- | ---: | ---: | ---: |
+| 2025Q4 snapshot / snapshot | 139 | 1.9787 | 5.6482 |
+| 2025Q4 snapshot / historical | 139 | 2.0783 | 5.9766 |
+| Row-origin history / snapshot | 139 | 2.0184 | 5.8398 |
+| Row-origin history / historical | 139 | 2.1137 | 6.2108 |
+| Forecast-origin refit / historical | 139 | 2.0711 | 5.9721 |
+| Expanding mean of mature labels | 139 | 1.9429 | 4.6954 |
+| Persistence of the available lag | 139 | 2.5587 | 7.1859 |
+
+| Paired contrast | MAE difference | 95% interval (8-quarter blocks) |
+| --- | ---: | ---: |
+| End to end | +0.1349 | [-0.0036, +0.3068] |
+| Refitting at historical inputs | +0.0354 | [-0.0372, +0.1464] |
+| Input repair at snapshot-fitted weights | +0.0995 | [-0.0002, +0.1997] |
+| Row-origin minus forecast-origin refit | +0.0426 | [-0.0167, +0.1351] |
+
+Errors are in annualized log percentage points. The 2025Q4 snapshot is a retrospective control. The row-origin historical model and the forecast-origin refit both use available information; they differ in whether a historical training example incorporates revisions already published by the time of refitting. **The expanding mean of mature labels achieved the lowest observed MAE (1.9429)**. A leakage verdict has a clear meaning even when a simple legal model outperforms the leaky one.
+
+The end-to-end MAE difference is **+0.1349** (row-origin historical minus retrospective snapshot). Its eight-quarter interval crosses zero. Four-quarter blocks give **[−0.0118, +0.3234]** and twelve-quarter blocks give **[+0.0096, +0.2912]**. Four 2020 targets account for **58.3% of the cumulative signed error difference**. Excluding them from scoring reduces the mean difference to **+0.0579**. Scoring only chain-weight-era origins gives **+0.1265**; these fits still include earlier training observations. The intervals resample paired quarterly losses on their original calendar, preserving the missing quarter. Their sensitivity to block length limits any directional conclusion. [Paired calculations](./benchmarks/realtime_output/paired.py)
+
+Real-time econometrics already establishes that revised releases can alter forecast evaluation and that the choice of vintage for model estimation matters. The systems contribution here is an executable check of **the version actually consumed**: hold the observation key fixed, replay the selected cell, and quantify the downstream effect on an explicitly dated sequence of fitted models. Transfer has been demonstrated on one macroeconomic series alongside the two relational ML tasks. [Stark and Croushore](https://www.philadelphiafed.org/the-economy/macroeconomics/forecasting-with-a-real-time-data-set-for-macroeconomists) · [Koenig, Dolmas and Piger](https://jeremypiger.com/assets/files/KDP_2003_RESTAT.pdf) · [Clements and Galvão](https://doi.org/10.1002/jae.2274)
+
+## A 2022 title in a 2020 prediction
 
 In RelBench’s `rel-stack/post-votes` regression task, a creation-time filter admits question **974** correctly. A validation prediction on October 1, 2020 should see its title *Questions about KL divergence?* The pinned RelBench snapshot instead contains *How to interpret KL divergence quantitatively?*, from revision **1333256** on April 29, 2022. Re-encoding that title reproduces the locally materialized GraphSAGE title vector. Re-encoding the title available at prediction time changes a coordinate by **0.594**. [Source revisions](./benchmarks/rel_stack_post_votes/post_snapshot_exposure.json) · [Tensor check](./benchmarks/rel_stack_post_votes/title_features.json)
 
@@ -129,85 +162,10 @@ The contrast is the future condition’s absolute error minus the matched histor
 
 Values are exact means over the evaluated rows. The percentile intervals resample questions in pairs (10,000 replicates, seed 42). They describe sensitivity to IID question resampling. Shared graph neighborhoods, other anchors, training seeds and checkpoint selection can introduce additional variation. The changed-prediction group is defined using the model outputs. Empty strata have no estimate.
 
-<details><summary>Absolute MAE and nMAE by arm, condition and stratum</summary>
-
-| Arm | Population | Condition | Questions | MAE [95% resampling interval] | nMAE [95% resampling interval] |
-| --- | --- | --- | ---: | ---: | ---: |
-| A · vote | Policy · All validation | unmodified sampler | 156,230 | 0.05910543 [0.05744787, 0.06081386] | 0.1157974 [0.1125499, 0.1191445] |
-| A · vote | Policy · All validation | original | 156,230 | 0.05960157 [0.05792802, 0.06131542] | 0.1167694 [0.1134906, 0.1201271] |
-| A · vote | Policy · All validation | historical | 156,230 | 0.05963747 [0.05796397, 0.06135218] | 0.1168397 [0.1135611, 0.1201991] |
-| A · vote | Policy · All validation | future | 156,230 | 0.0596089 [0.05793586, 0.06132177] | 0.1167837 [0.113506, 0.1201395] |
-| A · vote | Policy · All validation | train median zero | 156,230 | 0.0616847 [0.05987326, 0.06354093] | 0.1208506 [0.1173017, 0.1244873] |
-| A · vote | Policy · Nonzero label | unmodified sampler | 7,424 | 1.196905 [1.174675, 1.221041] | 2.344936 [2.301383, 2.392221] |
-| A · vote | Policy · Nonzero label | original | 7,424 | 1.207346 [1.185114, 1.231428] | 2.365391 [2.321836, 2.412572] |
-| A · vote | Policy · Nonzero label | historical | 7,424 | 1.208101 [1.185898, 1.232197] | 2.366871 [2.323371, 2.41408] |
-| A · vote | Policy · Nonzero label | future | 7,424 | 1.2075 [1.185278, 1.231602] | 2.365693 [2.322157, 2.412914] |
-| A · vote | Policy · Nonzero label | train median zero | 7,424 | 1.298087 [1.273572, 1.324488] | 2.543169 [2.49514, 2.594892] |
-| A · vote | Policy · Zero label | unmodified sampler | 148,806 | 0.002340081 [0.002125707, 0.002560147] | 0.004584608 [0.004164613, 0.005015754] |
-| A · vote | Policy · Zero label | original | 148,806 | 0.002340081 [0.002125707, 0.002560147] | 0.004584608 [0.004164613, 0.005015754] |
-| A · vote | Policy · Zero label | historical | 148,806 | 0.002340081 [0.002125707, 0.002560147] | 0.004584608 [0.004164613, 0.005015754] |
-| A · vote | Policy · Zero label | future | 148,806 | 0.002340081 [0.002125707, 0.002560147] | 0.004584608 [0.004164613, 0.005015754] |
-| A · vote | Policy · Zero label | train median zero | 148,806 | 0 [0, 0] | 0 [0, 0] |
-| A · vote | Paired · Eligible pairs | unmodified sampler | 5,753 | 1.230631 [1.202334, 1.260239] | 2.411012 [2.355572, 2.469018] |
-| A · vote | Paired · Eligible pairs | original | 5,753 | 1.244105 [1.215739, 1.273727] | 2.437408 [2.381836, 2.495443] |
-| A · vote | Paired · Eligible pairs | historical | 5,753 | 1.24508 [1.216706, 1.274651] | 2.439318 [2.383729, 2.497254] |
-| A · vote | Paired · Eligible pairs | future | 5,753 | 1.244304 [1.215969, 1.273918] | 2.437798 [2.382286, 2.495818] |
-| A · vote | Paired · Eligible pairs | train median zero | 5,753 | 1.361203 [1.330436, 1.39336] | 2.666823 [2.606546, 2.729824] |
-| A · vote | Paired · Nonzero label | unmodified sampler | 5,753 | 1.230631 [1.202334, 1.260239] | 2.411012 [2.355572, 2.469018] |
-| A · vote | Paired · Nonzero label | original | 5,753 | 1.244105 [1.215739, 1.273727] | 2.437408 [2.381836, 2.495443] |
-| A · vote | Paired · Nonzero label | historical | 5,753 | 1.24508 [1.216706, 1.274651] | 2.439318 [2.383729, 2.497254] |
-| A · vote | Paired · Nonzero label | future | 5,753 | 1.244304 [1.215969, 1.273918] | 2.437798 [2.382286, 2.495818] |
-| A · vote | Paired · Nonzero label | train median zero | 5,753 | 1.361203 [1.330436, 1.39336] | 2.666823 [2.606546, 2.729824] |
-| A · vote | Paired · Zero label | unmodified sampler | 0 | — | — |
-| A · vote | Paired · Zero label | original | 0 | — | — |
-| A · vote | Paired · Zero label | historical | 0 | — | — |
-| A · vote | Paired · Zero label | future | 0 | — | — |
-| A · vote | Paired · Zero label | train median zero | 0 | — | — |
-| A · vote | Paired · Changed clamped prediction | unmodified sampler | 438 | 1.026684 [0.932205, 1.127432] | 2.011444 [1.826345, 2.208827] |
-| A · vote | Paired · Changed clamped prediction | original | 438 | 1.176602 [1.081643, 1.278168] | 2.30516 [2.119119, 2.504144] |
-| A · vote | Paired · Changed clamped prediction | historical | 438 | 1.189368 [1.093902, 1.291181] | 2.33017 [2.143137, 2.529638] |
-| A · vote | Paired · Changed clamped prediction | future | 438 | 1.17918 [1.084064, 1.280938] | 2.310209 [2.123863, 2.509571] |
-| A · vote | Paired · Changed clamped prediction | train median zero | 438 | 1.627854 [1.534247, 1.726027] | 3.189236 [3.005844, 3.381575] |
-| B · comment bridge | Policy · All validation | unmodified sampler | 156,230 | 0.05910543 [0.05744787, 0.06081386] | 0.1157974 [0.1125499, 0.1191445] |
-| B · comment bridge | Policy · All validation | original | 156,230 | 0.05910541 [0.05744787, 0.06081384] | 0.1157973 [0.1125499, 0.1191444] |
-| B · comment bridge | Policy · All validation | historical | 156,230 | 0.05910538 [0.05744787, 0.06081382] | 0.1157973 [0.1125499, 0.1191444] |
-| B · comment bridge | Policy · All validation | future | 156,230 | 0.05910542 [0.05744787, 0.06081385] | 0.1157973 [0.1125499, 0.1191444] |
-| B · comment bridge | Policy · All validation | train median zero | 156,230 | 0.0616847 [0.05987326, 0.06354093] | 0.1208506 [0.1173017, 0.1244873] |
-| B · comment bridge | Policy · Nonzero label | unmodified sampler | 7,424 | 1.196905 [1.174675, 1.221041] | 2.344936 [2.301383, 2.392221] |
-| B · comment bridge | Policy · Nonzero label | original | 7,424 | 1.196905 [1.174673, 1.221039] | 2.344935 [2.30138, 2.392219] |
-| B · comment bridge | Policy · Nonzero label | historical | 7,424 | 1.196904 [1.174671, 1.221038] | 2.344934 [2.301376, 2.392216] |
-| B · comment bridge | Policy · Nonzero label | future | 7,424 | 1.196905 [1.174674, 1.22104] | 2.344936 [2.301382, 2.39222] |
-| B · comment bridge | Policy · Nonzero label | train median zero | 7,424 | 1.298087 [1.273572, 1.324488] | 2.543169 [2.49514, 2.594892] |
-| B · comment bridge | Policy · Zero label | unmodified sampler | 148,806 | 0.002340081 [0.002125707, 0.002560147] | 0.004584608 [0.004164613, 0.005015754] |
-| B · comment bridge | Policy · Zero label | original | 148,806 | 0.002340081 [0.002125707, 0.002560147] | 0.004584608 [0.004164613, 0.005015754] |
-| B · comment bridge | Policy · Zero label | historical | 148,806 | 0.002340081 [0.002125707, 0.002560147] | 0.004584608 [0.004164613, 0.005015754] |
-| B · comment bridge | Policy · Zero label | future | 148,806 | 0.002340081 [0.002125707, 0.002560147] | 0.004584608 [0.004164613, 0.005015754] |
-| B · comment bridge | Policy · Zero label | train median zero | 148,806 | 0 [0, 0] | 0 [0, 0] |
-| B · comment bridge | Paired · Eligible pairs | unmodified sampler | 23 | 0.577272 [0.3598807, 0.8067179] | 1.130972 [0.7050661, 1.580495] |
-| B · comment bridge | Paired · Eligible pairs | original | 23 | 0.5771331 [0.3597418, 0.8064402] | 1.1307 [0.704794, 1.57995] |
-| B · comment bridge | Paired · Eligible pairs | historical | 23 | 0.5769595 [0.3595682, 0.8060929] | 1.13036 [0.7044538, 1.57927] |
-| B · comment bridge | Paired · Eligible pairs | future | 23 | 0.5772153 [0.359824, 0.8066045] | 1.130861 [0.704955, 1.580272] |
-| B · comment bridge | Paired · Eligible pairs | train median zero | 23 | 0.6086957 [0.3913043, 0.826087] | 1.192536 [0.7666303, 1.618442] |
-| B · comment bridge | Paired · Nonzero label | unmodified sampler | 13 | 1.021327 [0.833213, 1.230769] | 2.00095 [1.632403, 2.411282] |
-| B · comment bridge | Paired · Nonzero label | original | 13 | 1.021082 [0.8324759, 1.230769] | 2.000469 [1.630959, 2.411282] |
-| B · comment bridge | Paired · Nonzero label | historical | 13 | 1.020774 [0.8315541, 1.230769] | 1.999867 [1.629153, 2.411282] |
-| B · comment bridge | Paired · Nonzero label | future | 13 | 1.021227 [0.8329119, 1.230769] | 2.000754 [1.631813, 2.411282] |
-| B · comment bridge | Paired · Nonzero label | train median zero | 13 | 1.076923 [1, 1.230769] | 2.109871 [1.959166, 2.411282] |
-| B · comment bridge | Paired · Zero label | unmodified sampler | 10 | 0 [0, 0] | 0 [0, 0] |
-| B · comment bridge | Paired · Zero label | original | 10 | 0 [0, 0] | 0 [0, 0] |
-| B · comment bridge | Paired · Zero label | historical | 10 | 0 [0, 0] | 0 [0, 0] |
-| B · comment bridge | Paired · Zero label | future | 10 | 0 [0, 0] | 0 [0, 0] |
-| B · comment bridge | Paired · Zero label | train median zero | 10 | 0 [0, 0] | 0 [0, 0] |
-| B · comment bridge | Paired · Changed clamped prediction | unmodified sampler | 1 | 0.2772561 (CI unavailable) | 0.5431908 (CI unavailable) |
-| B · comment bridge | Paired · Changed clamped prediction | original | 1 | 0.274062 (CI unavailable) | 0.5369331 (CI unavailable) |
-| B · comment bridge | Paired · Changed clamped prediction | historical | 1 | 0.2700678 (CI unavailable) | 0.5291077 (CI unavailable) |
-| B · comment bridge | Paired · Changed clamped prediction | future | 1 | 0.2759514 (CI unavailable) | 0.5406348 (CI unavailable) |
-| B · comment bridge | Paired · Changed clamped prediction | train median zero | 1 | 1 (CI unavailable) | 1.959166 (CI unavailable) |
-
-</details>
+The archive contains the absolute MAE and nMAE for each arm, condition and stratum. [Measured receipt](./benchmarks/rel_stack_post_votes/final/paired.json.gz) · [Raw paired predictions](./benchmarks/rel_stack_post_votes/final/paired.npz) · [Verification command](./benchmarks/rel_stack_post_votes/graphsage_interventions.md#reproduce-and-extend) · [Full rendered table](https://github.com/Guoquan01/relfence/blob/bea2aae44aaed2ff80510adba5fb5b03c2b818fe/REPORT.md#L132-L207)
 
 ## Replay the evidence
 
 Install `duckdb==1.5.6` and run `python benchmarks/replay_findings.py`. It downloads missing pinned Parquet files, checks their SHA-256 digests, and executes the split-overlap control, title-version query and genuine vote/comment joins. With local inputs the replay took about six seconds on the development machine. A cold replay downloads about 1.15 GB. To reproduce the full 4,879-question count, run `python benchmarks/rel_stack_post_votes/measure_post_snapshots.py --source-dir data/rel-stack --out exposure.json` on the same files. Tensor checks require the pinned graph environment and local feature cache. [Replay script](./benchmarks/replay_findings.py) · [Graph environment](./benchmarks/rel_stack_post_votes/README.md)
 
-Prior work already establishes point-in-time retrieval, leakage audits, provenance and corrected RelBench splits. The evidence here connects a specific source revision to its encoded feature and separates row-level detection, prediction-level attribution, and measured model response. The public measurements cover two tasks and two model families on one pinned database. [Comparison with prior work](./benchmarks/rel_stack_post_votes/related_work.md)
+The RelBench experiments cover two tasks on one pinned database. The Philadelphia Fed experiment exercises the version contract against a separately published revision archive. Performance comparisons use different targets and metrics within each domain. [Related systems and RelBench audits](./benchmarks/rel_stack_post_votes/related_work.md)

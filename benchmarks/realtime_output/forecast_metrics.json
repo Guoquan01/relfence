@@ -1,0 +1,42 @@
+{
+  "first_training_target": "1980Q1",
+  "first_test_target": "1990Q1",
+  "last_test_target": "2024Q4",
+  "snapshot_vintage": "2025Q4",
+  "candidate_test_origins": 140,
+  "scored_test_origins": 139,
+  "origin_exclusions": {
+    "1996Q1": "missing preceding-quarter growth"
+  },
+  "additional_training_exclusions_by_test_origin": {},
+  "metrics": {
+    "history_history": {
+      "mae": 2.1136859115,
+      "rmse": 6.2107507459
+    },
+    "history_snapshot": {
+      "mae": 2.0183931116,
+      "rmse": 5.8398360889
+    },
+    "snapshot_history": {
+      "mae": 2.0782831773,
+      "rmse": 5.9765798845
+    },
+    "snapshot_snapshot": {
+      "mae": 1.9787417067,
+      "rmse": 5.6482156704
+    },
+    "current_history": {
+      "mae": 2.0710903356,
+      "rmse": 5.972097757
+    },
+    "history_mean": {
+      "mae": 1.9428545679,
+      "rmse": 4.695409288
+    },
+    "history_persistence": {
+      "mae": 2.5586738142,
+      "rmse": 7.1858580708
+    }
+  }
+}

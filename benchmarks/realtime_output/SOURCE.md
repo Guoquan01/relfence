@@ -1,0 +1,16 @@
+# Philadelphia Fed ROUTPUT source
+
+The Federal Reserve Bank of Philadelphia publishes quarterly vintages of the U.S. Bureau of Economic Analysis series for real GNP/GDP in billions of real dollars, seasonally adjusted at an annual rate. Column names encode the vintage quarter as `ROUTPUTyyQq`. Each quarterly column reflects the information set from February, May, August, or November. The experiment uses quarterly calendar boundaries to order those information sets and does not infer exact release times. [Publisher's ROUTPUT data page](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/routput) · [Series-specific notes](https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/ROUTPUT/specific_documentation_ROUTPUT.pdf?hash=A11EB53E0700839B3319DD78164F0F73&sc_lang=en)
+
+The downloaded `ROUTPUTQvQd.xlsx` was listed on the publisher's page dated November 27, 2026. Its sheet `ROUTPUT` contains observation quarters 1947Q1–2026Q3 and vintage columns 1965Q4–2026Q4. The experiment fixes the retrospective snapshot at `ROUTPUT25Q4`, column IH. The original workbook SHA-256 is `f4713b7a4bdf718500b415ca8e0b55b624af1211daeb286a1703b07776003764`. [Publisher's workbook URL](https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ROUTPUTQvQd.xlsx?hash=34FA1C6BF0007996E1885C8C32E3BEF9&sc_lang=en)
+
+`source_levels.csv.gz` contains 17,378 cells from that sheet. The extract retains vintages 1980Q1–2025Q4 and observation quarters 1979Q3–2024Q4 that are at or before their column's vintage quarter. It preserves worksheet addresses and the original numeric text and represents the sheet's `#N/A` entries with empty values. All cells above this observation-vintage boundary in the original worksheet were `#N/A`. The projected cells cover both operands of each predictor and label, including gaps, the search for the earliest paired label, and revisions known by each forecast origin.
+
+| File | SHA-256 |
+| --- | --- |
+| Compressed extract | `2b931ad6ae99b1090ce9d602c3a807b77f7dea8e2ba237546a1d816b863d9fd2` |
+| Decompressed UTF-8 CSV | `a37ebcee8567249506f1e239ac82ab80b2f5efd25d38ee8a5cd04535aa4e0b72` |
+
+The source's 1996Q1 vintage has `#N/A` at `DS197`, the 1995Q4 observation. The first subsequent quarterly vintage containing the pair for the 1995Q4 growth label is 1996Q2. The replay therefore matures that label in 1996Q2 and skips the 1996Q1 origin because it has no 1995Q4 lag. The series documentation attributes the missing observation to the federal government shutdown and records an initial estimate in the March 1996 monthly vintage. This illustrates the distinction between the first observed growth in the quarterly archive and the agency's first release. [Series-specific notes, items 26–27](https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/ROUTPUT/specific_documentation_ROUTPUT.pdf?hash=A11EB53E0700839B3319DD78164F0F73&sc_lang=en#page=3)
+
+Replay the committed extract with `python -m benchmarks.realtime_output.replay` from the repository root. Pass `--workbook PATH` to also check an original workbook against the workbook digest and reproduce the extract byte-for-byte. The publisher updates the URL as new vintages become available, so subsequent downloads may have a different digest.
