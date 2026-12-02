@@ -23,20 +23,47 @@ The tensor comparison uses maximum absolute coordinate difference greater than `
 
 For question 974, the frozen epoch-1 model received both treatments in separate passes on the same 136-node, 170-edge graph. A hook verified the title vector at the encoder entry. Replacing only that title with its as-of encoding moved the prediction from **0.0007064163 to 0.0007064099**. This is within `1e-8` on the CPU run. The input violation is measurable even where the score barely moves. [Forward-pass receipt](./benchmarks/rel_stack_post_votes/title_witness.json)
 
+## What changed when we restored historical features?
+
+A seed-only check finds **4,879** validation questions with an overwritten title or tag. Following the sampled posts finds **33,445** questions with a qualifying field in their input (21.41% of validation). For **28,566** the evidence occurs solely on a neighbor. Post 974 illustrates how this happens: the first batch contains its title in its own sample and in those of questions 951 and 1130. A hook saw the historical encoding in all three slots. Each of those three raw predictions stayed exactly the same.
+
+![Counts of validation questions with an overwrite, a changed encoding, and a changed prediction](./benchmarks/rel_stack_post_votes/final/version_repair.png)
+
+Across all 156,230 questions, the intervention changed an encoded input in **8,736**, the raw prediction in **229**, and the clamped prediction in **103**. The mean absolute clamped score change was **0.00000521 votes**. For **49** questions it exceeded 0.0001 votes, a descriptive threshold shown in the figure. The largest shift was on question **252205**: reverting its sole qualifying field, the title, from revision **1398175** (2022) to **879592** (2018) raised its prediction from **0.55946 to 0.80498**. Its observed target was four votes. Across the 103 changed scores, the repair lowered absolute error for 49 questions and raised it for 54. [Per-question scores and revision keys](./benchmarks/rel_stack_post_votes/final/version_repair.npz) · [Figure source](./benchmarks/rel_stack_post_votes/plot_version_repair.py)
+
+We scored each validation question twice on the same sampled graph with the same frozen epoch-10 weights. The retrospective audit used later edits to identify overwritten fields. Only a value recorded at or before the cutoff could supply a replacement. We re-encoded all 5,249 qualifying field values across the 324,981 posts visible by creation time, checked the published snapshot encoding against the cache, and treated every sampled occurrence whose historical vector differed by more than `1e-5` in any coordinate. This left 21 titles with positive differences at or below tolerance unchanged. Unrelated fields, edges, statistics and weights were held fixed. All natural raw predictions exactly matched the earlier archived run. [Evaluation code](./benchmarks/rel_stack_post_votes/evaluate_version_repair.py) · [Input checks and results](./benchmarks/rel_stack_post_votes/final/version_repair.json.gz)
+
+| Validation cohort | Questions | Natural → repaired MAE | Natural → repaired nMAE | ΔMAE [95%] | ΔnMAE [95%] |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All validation | 156,230 | 0.05910543 → 0.05910274 | 0.1157974 → 0.1157921 | -2.691241e-06 [-7.809421e-06, 1.137303e-06] | -5.272588e-06 [-1.529995e-05, 2.228165e-06] |
+| Any eligible slot | 33,445 | 0.09998886 → 0.09997629 | 0.1958948 → 0.1958702 | -1.257146e-05 [-3.60332e-05, 5.523323e-06] | -2.462958e-05 [-7.059504e-05, 1.082111e-05] |
+| Seed only | 3,565 | 0.116467 → 0.1163693 | 0.2281782 → 0.2279869 | -9.764518e-05 [-0.0003156577, 6.164598e-05] | -0.0001913031 [-0.0006184259, 0.0001207747] |
+| Neighbor only | 28,566 | 0.08995155 → 0.08995098 | 0.17623 → 0.1762289 | -5.742551e-07 [-1.280562e-06, 1.027572e-07] | -1.125061e-06 [-2.508834e-06, 2.013185e-07] |
+| Seed and neighbor | 1,314 | 0.2734905 → 0.273448 | 0.5358134 → 0.53573 | -4.257481e-05 [-0.0001625, 8.210178e-05] | -8.341113e-05 [-0.0003183644, 0.000160851] |
+| No eligible slot | 122,785 | 0.04796932 → 0.04796932 | 0.09397988 → 0.09397988 | 0 [0, 0] | 0 [0, 0] |
+| Embedding changed | 8,736 | 0.1148113 → 0.1147632 | 0.2249344 → 0.2248402 | -4.812872e-05 [-0.0001383595, 1.919298e-05] | -9.429217e-05 [-0.0002710693, 3.760223e-05] |
+| Zero label | 148,806 | 0.002340081 → 0.00233904 | 0.004584608 → 0.004582567 | -1.041639e-06 [-4.438497e-06, 1.114396e-06] | -2.040743e-06 [-8.695754e-06, 2.183287e-06] |
+| Nonzero label | 7,424 | 1.196905 → 1.196869 | 2.344936 → 2.344866 | -3.575572e-05 [-0.0001191561, 2.442384e-05] | -7.005139e-05 [-0.0002334465, 4.785037e-05] |
+
+The observed aggregate decrease is small, and the paired resampling interval spans zero. Each interval uses 10,000 paired resamples of questions on this single validation date. Shared neighbors can induce dependence. The same validation set selected this checkpoint; the intervention did not refit preprocessing, retrain weights or evaluate a held-out test split. [Independent source and score verifier](./benchmarks/rel_stack_post_votes/verify_version_repair.py) · [Reproduction commands](./benchmarks/rel_stack_post_votes/README.md#replay-the-historical-title-and-tags-repair)
+
 ### From version evidence to a CI verdict
 
 For post 974 the adapter writes both authentic title revisions to Parquet and submits the selected version to the existing CLI. Selecting revision 1333256 yields `FAIL_LEAKAGE / L4` and independently replayable SQL. Selecting the corrected revision 2043 yields `PASS`. Omitting the version pointer yields `INSUFFICIENT_EVIDENCE`. [Three CLI outcomes](./benchmarks/rel_stack_post_votes/title_l4.json) · [Parquet adapter](./benchmarks/rel_stack_post_votes/verify_title_l4.py)
+
+### How often does the same overwrite occur at training time?
+
+Across 46 published training dates, **215,095 of 2,454,038 question–date pairs (8.77%)** have an evidenced overwrite of the title, tags, or both. Counting each question once gives **19,951 of 151,173**. The comparison reconstructs the version valid on each date and requires the archived post to match its latest recorded edit or rollback exactly. All 46 dates have at least one witness, but the same question can recur and the earliest dates have just one question. These are source exposures. Measuring what a fully historical training pipeline would learn requires rebuilding its features and retraining it. All post and revision identifiers in this report are keys in the pinned RelBench tables. [Per-date census](./benchmarks/rel_stack_post_votes/version_exposure_by_anchor.json) · [Interval query](./benchmarks/rel_stack_post_votes/version_exposure_by_anchor.py)
+
+### Past-vote baselines
+
+We counted archived upvote records in the 91 complete days before each anchor. The source provides vote dates at day resolution, so every vote dated on the anchor day is excluded. We fit the bins and clamp on the 2,302,865 training labels whose 91-day outcome windows ended strictly before validation. The published full-training target standard deviation supplies the nMAE unit. Among the fit observations the conditional median target was zero in every preceding-vote-count bin (0, 1, 2, 3, 4, 5+). On 156,230 validation questions this rule yields **MAE 0.061685, nMAE 0.120851**. Predicting the preceding count with the same training-derived clamp yields **0.106286, 0.208231**. With 95.25% zero labels, predicting zero is a competitive reference. [Rules and scores by label](./benchmarks/rel_stack_post_votes/history_baseline.json) · [Executable baseline](./benchmarks/rel_stack_post_votes/history_baseline.py) · [Stack Exchange vote-date definition](https://meta.stackexchange.com/questions/2677/database-schema-documentation-for-the-public-data-dump-and-sede/2678#votes)
 
 ## What a path adds when a timestamp already flags the row
 
 Question **106561** had exactly one label-generating upvote, **1313881**, on December 21, 2020. That day user **2081**, registered in 2011, also left comment **622583** on the question. Both future events come from the pinned source. The experiment deliberately swaps them into matched neighborhoods. Checking their timestamps identifies both future records. Following the keys additionally identifies the vote as the label event and connects the prediction to the historical user through the future comment. [Replay the joins](./benchmarks/rel_stack_post_votes/paired_case.sql)
 
-| Frozen epoch-1 prediction (label = 1) | Original slot | Matched historical replacement | Future replacement | Future minus historical absolute error |
-| --- | ---: | ---: | ---: | ---: |
-| Upvote | 0.00062303 | 0.00062504 | 0.00063753 | −0.00001249 |
-| Comment bridge | 0.00062851 | 0.00062850 | 0.00068416 | −0.00005566 |
-
-The unmodified sampled prediction was 0.00062940. The matched arms reserve two historical siblings so one slot can be replaced while preserving topology and true foreign keys. The comment contrast includes both its time and its other cached attributes. This is a one-question pipeline check selected for eligibility, with no population confidence interval. The unmodified epoch-1 model's full-validation MAE was **0.05979** versus **0.06168** for the training-median predictor (zero). The full-validation effect of correcting historical text versions remains open. The final results below evaluate event substitutions with frozen features. [Control protocol and predictions](./benchmarks/rel_stack_post_votes/graphsage_interventions_smoke.json)
+The matched swaps reserve historical siblings to preserve the slot, graph topology and foreign keys. The comment also carries other attributes from the replacement row. Full-validation results below use the final selected checkpoint. [Sampling protocol and single-question control](./benchmarks/rel_stack_post_votes/graphsage_interventions.md)
 
 ## Intervention coverage
 

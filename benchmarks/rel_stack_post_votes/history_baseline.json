@@ -1,0 +1,77 @@
+{
+  "dataset_revision": "21d7284df2a9621c71f21bc4a1a30b7e8effb8dd",
+  "source_sha256": {
+    "db/votes.parquet": "f2f90de004bfc41f187e8c43dab472e227480914261acf63af7d4c57e06f8e99",
+    "tasks/post-votes/train.parquet": "eebf689a262aa8237656c0b31d27ebf992c691a1060a02dafe6b238fa3f96009",
+    "tasks/post-votes/val.parquet": "fab4bc3278a789744bf8f8d5a85d93afad755882d4e719fe78ccd415068fff90"
+  },
+  "validation_cutoff": "2020-10-01T00:00:00",
+  "fit_training_rows": 2302865,
+  "latest_fit_anchor": "2020-04-02T00:00:00",
+  "latest_fit_label_window_end": "2020-07-02T00:00:00",
+  "previous_window": "[anchor - 91 days, anchor)",
+  "clamp": [
+    0.0,
+    1.0
+  ],
+  "training_target_std": 0.5104212106119147,
+  "nmae_scoring_reference": {
+    "receipt": "final/training_receipt.json.gz",
+    "training_rows": 2454038
+  },
+  "bins": [
+    {
+      "previous_upvotes_capped_at_5": 0,
+      "median": 0,
+      "training_rows": 2064422
+    },
+    {
+      "previous_upvotes_capped_at_5": 1,
+      "median": 0,
+      "training_rows": 159535
+    },
+    {
+      "previous_upvotes_capped_at_5": 2,
+      "median": 0,
+      "training_rows": 42095
+    },
+    {
+      "previous_upvotes_capped_at_5": 3,
+      "median": 0,
+      "training_rows": 16971
+    },
+    {
+      "previous_upvotes_capped_at_5": 4,
+      "median": 0,
+      "training_rows": 8036
+    },
+    {
+      "previous_upvotes_capped_at_5": 5,
+      "median": 0,
+      "training_rows": 11806
+    }
+  ],
+  "metrics": {
+    "all": {
+      "count": 156230,
+      "median_mae": 0.06168469564104205,
+      "median_nmae": 0.1208505727398981,
+      "persistence_mae": 0.10628560455738334,
+      "persistence_nmae": 0.20823116741164346
+    },
+    "nonzero_label": {
+      "count": 7424,
+      "median_mae": 1.2980872844827587,
+      "median_nmae": 2.543168774131773,
+      "persistence_mae": 1.0569773706896552,
+      "persistence_nmae": 2.0707943727936104
+    },
+    "zero_label": {
+      "count": 148806,
+      "median_mae": 0.0,
+      "median_nmae": 0.0,
+      "persistence_mae": 0.05885515369003938,
+      "persistence_nmae": 0.11530702969706395
+    }
+  }
+}

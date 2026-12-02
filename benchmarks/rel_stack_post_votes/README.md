@@ -12,7 +12,7 @@ python benchmarks/rel_stack_post_votes/measure_post_snapshots.py \
 for field in Title Tags; do
   python benchmarks/rel_stack_post_votes/verify_title_features.py --field "$field" \
     --source-dir ./data/rel-stack --examples-dir ./relbench-examples --glove-dir ./glove \
-    --posts-cache ./post-votes-feature-cache/posts.pt --out "./$field-features.json"
+    --posts-cache ./post-votes-replay-cache/posts.pt --out "./$field-features.json"
 done
 ```
 
@@ -145,10 +145,13 @@ FROM read_parquet('tasks/post-votes/val.parquet');
 
 ## Real-feature GraphSAGE checkpoint
 
-Use the graph runtime and source downloads above, including `train.parquet`. Download the pinned text encoder and the upstream embedding adapter once. Give the feature cache a fresh directory dedicated to this data and encoder revision.
+Use a separate Python 3.12 graph environment. The model experiment pins DuckDB 2.0.1 and NumPy 2.5.4. The CLI and standalone source replay use the core environment with DuckDB 1.x. In the graph environment, install the Torch, PyG, RelBench, pandas and PyArrow versions from the capture recipe above, then apply the model-specific pins below. Download the pinned text encoder, upstream example sources and train Parquet once. Use a fresh feature-cache directory (the seven stored tables used 10.8 GB).
 
 ```sh
-python -m pip install sentence-transformers==6.3.0 transformers==5.24.1
+python -m pip install sentence-transformers==6.3.0 transformers==5.24.1 numpy==2.5.4 duckdb==2.0.1
+hf download stanford-star/relbench-v1 --repo-type dataset \
+  --revision 21d7284df2a9621c71f21bc4a1a30b7e8effb8dd --local-dir ./data \
+  rel-stack/tasks/post-votes/train.parquet
 hf download sentence-transformers/average_word_embeddings_glove.6B.300d \
   --revision e5e8fec6971be8960cfaa853a77a6ddc62a265d7 --local-dir ./glove \
   --include '*.json' '0_WordEmbeddings/model.safetensors'
@@ -156,9 +159,37 @@ curl -fsSL https://raw.githubusercontent.com/stanford-star/relbench/25cca45dd7a7
   -o ./relbench-examples/text_embedder.py
 python benchmarks/rel_stack_post_votes/train_graphsage.py \
   --source-dir ./data/rel-stack --examples-dir ./relbench-examples --glove-dir ./glove \
-  --cache-dir ./post-votes-feature-cache --out-dir ./post-votes-training
+  --cache-dir ./post-votes-feature-cache --out-dir ./post-votes-training --device cpu --threads 4
 ```
 
 The default schedule uses seed 42, ten epochs, batch size 512, two GraphSAGE layers with fanouts [128, 64], and Adam at 0.005. Each epoch performs up to 2,001 optimizer updates, matching the upstream example's stopping condition. Selection uses the full published validation split. Add `--probe` with a separate output directory to time two training batches and two validation batches before committing to a full run.
 
-On the measured four-thread CPU run, two optimizer batches took 7.33 seconds and two validation batches took 4.52 seconds. Extrapolating those rates across ten epochs gives about 22 hours, excluding setup. The probe ran on 1,024 rows per split and produced a timing receipt. A validation-selected checkpoint requires a full validation pass. [Measured probe, feature columns and software revisions](./training_probe.json)
+The ten measured epochs took 13.20 CPU wall hours for optimization and 0.71 hours for validation. The selected epoch-10 checkpoint is distributed with this checkout (16.9 MB, SHA-256 `803d9aaaf55aecb56ee44ad768d607ccfea740e081923af5aaaeaffb91cd9e75`). To reconstruct the real features without training ten epochs, run the same command with `--probe` and a fresh output directory. The model replay checks the seven cache-file digests. PyTorch includes the writer's filename inside its serialized archives. Prepare a copy of your local materialization with the original names and verified bytes (allow another 10.8 GB). [Frozen weights](./final/best-validation.pt) · [Training receipt](./final/training_receipt.json.gz)
+
+```sh
+python benchmarks/rel_stack_post_votes/prepare_graphsage_cache.py \
+  --cache-dir ./post-votes-feature-cache --out-cache-dir ./post-votes-replay-cache
+```
+
+## Replay the historical Title and Tags repair
+
+From the repository root, verify the archived predictions, exposure counts and paired intervals using DuckDB and NumPy. Use `--source-dir ./data/rel-stack` in place of `--rows-only` to verify raw Parquet digests, reconstruct all qualifying revision pairs, and check the distributed model digest.
+
+```sh
+python -m pip install duckdb==1.5.6 numpy
+python benchmarks/rel_stack_post_votes/verify_version_repair.py \
+  --rows-only --receipt benchmarks/rel_stack_post_votes/final/version_repair.json.gz
+```
+
+Run the two model conditions on the same sampled inputs using the pinned CPU environment and feature cache described above. The evaluator checks every natural raw score against the archived run before writing results. Exact agreement across different CPU kernels or library versions has not been established.
+
+```sh
+python benchmarks/rel_stack_post_votes/evaluate_version_repair.py \
+  --source-dir ./data/rel-stack --examples-dir ./relbench-examples --glove-dir ./glove \
+  --cache-dir ./post-votes-replay-cache \
+  --training-receipt benchmarks/rel_stack_post_votes/final/training_receipt.json.gz \
+  --checkpoint benchmarks/rel_stack_post_votes/final/best-validation.pt \
+  --natural-receipt benchmarks/rel_stack_post_votes/final/paired.json.gz \
+  --natural-rows benchmarks/rel_stack_post_votes/final/paired.npz \
+  --out ./version_repair.json --out-rows ./version_repair.npz
+```

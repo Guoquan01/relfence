@@ -97,13 +97,6 @@ Every `FAIL_LEAKAGE` verdict writes a JSON witness file (`witnesses.json`) conta
 }
 ```
 
-## 5. Planned Workstreams & Full Release Acceptance Gates
+## 5. Validation
 
-The DuckDB oracle reads pinned raw inputs independently of the extractor. The planned ecosystem audit assigns instrumentation, blind fixture design and independent replay to separate workstreams. [Assignments and handoffs](./WORKSTREAMS.md)
-
-### v0.1 Release Acceptance Criteria
-
-1. **Zero misses on seeded & held-back leaks:** 100% recall across L1–L4 fixtures, each accompanied by a runnable DuckDB witness.
-2. **Zero false alarms:** 0% false-positive rate on verified clean controls across all three task types.
-3. **Fail-closed honesty:** 100% `INSUFFICIENT_EVIDENCE` (exit `2`) on missing-lineage and unversioned-mutation fixtures.
-4. **Reproducible clean checkout:** Pinning the manifest and running `relfence check` from a fresh checkout reproduces identical verdicts and witness checksums, published alongside paired clean-vs-leaky model scores and a Devin Bot cross-workstream audit case study.
+The public tests cover clean, leaky and incomplete submissions. The million-edge benchmark measures runtime and memory. The research report records the pinned data, input reconstruction and observed model responses for the studied task. [Oracle tests](./tests) · [Scale benchmark](./benchmarks/million_edges/README.md) · [Research measurements](./REPORT.md)
