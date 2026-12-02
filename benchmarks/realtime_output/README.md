@@ -1,5 +1,18 @@
 # Real output across publication vintages
 
+## Replay the experiment
+
+From the repository root, refit all models from the bundled vintage cells, print the paired table, and audit the selected predictor operands. The commands use local data and require a new output directory for the gate.
+
+```sh
+python -m pip install . numpy
+python -m benchmarks.realtime_output.replay --out-dir ./output-vintages
+python -m benchmarks.realtime_output.paired --rows ./output-vintages/forecast_results.csv
+python -m benchmarks.realtime_output.gate --forecast-results ./output-vintages/forecast_results.csv --out-dir ./output-vintages/gate
+```
+
+Open `output-vintages/gate/gate-report.json` to inspect the CLI outcomes, independently selected point-in-time cell and replayed SQL result. The gate projects the two recorded operand selections per forecast onto a versioned table for the unchanged RelFence CLI. For the block-length and calendar sensitivities add `--sensitivity` to the paired command. To verify the original source transcription, pass `--workbook PATH` to the replay with an XLSX matching the published checksum. [Source and extraction rules](./SOURCE.md) · [Report](../../REPORT.md#can-the-same-check-audit-economic-releases)
+
 ## Protocol fixed before scoring
 
 Use the Philadelphia Fed's quarterly real GNP/GDP matrix. A row is an observation quarter, a column is a publication vintage, and a cell is a reported output level. The same observation can have different levels across columns. The series changes from GNP to GDP and from fixed to chain weights. Compare growth using two levels within a single column so a change in the dollar base alone does not determine the comparison. The archive records quarterly information sets. [Source and series documentation](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/routput)

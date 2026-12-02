@@ -1,5 +1,7 @@
 # RelFence
 
+RelFence audits the source version used for a prediction. In the Philadelphia Fed's real-output archive, a period-only check clears all 278 inputs to 139 quarterly nowcasts even when they come from a later snapshot. Checking the selected vintage identifies all 278 late reads and passes all 278 historical selections. The checkout includes the source cells and regenerates the forecasts and SQL witness offline. [Run the offline example](./benchmarks/realtime_output/README.md#replay-the-experiment) · [Forecast results and uncertainty](./REPORT.md#can-the-same-check-audit-economic-releases)
+
 **A 2022 title reached a 2020 prediction.** On 156,230 RelBench validation questions, a seed-only check finds 4,879 with an overwritten title or tag. Tracing sampled neighbors raises that count to 33,445. Restoring historical encodings changes 103 clamped GraphSAGE predictions. The largest shift is 0.246 votes, while the interval for the overall MAE change spans zero. [Read the research report](./REPORT.md) · [Replay the evidence](#verify-the-research-result)
 
 **Historical retraining on a second task.** We ranked related posts for 258 held-out queries. At fixed historical inputs, retraining recovered 0.004139 MAP@100. The full historical pipeline scored 0.061384, versus 0.068992 with the raw snapshot; the paired interval for that difference spans zero. [Results, baseline and all four paired conditions](./REPORT.md#does-historical-retraining-change-a-held-out-ranking)
@@ -67,4 +69,4 @@ The seed contains 200 synthetic rows in four inspectable CSVs. Its DuckDB checke
 
 The oracle reads pinned CSV and Parquet tables directly in DuckDB and audits inputs sharing a foreign-key path in one batch. On versioned tables it checks the row version the extractor actually used. Reading a version that starts at or after the prediction cutoff yields an L4 witness. Missing or ambiguous version lineage yields exit 2. A regression test exercises 10,000 two-hop inputs and replays the resulting SQL. [Input contract](./SPEC.md) · [Batch and version tests](./tests/test_parquet_batch.py)
 
-The [research report](./REPORT.md) covers the measured public benchmark. The [scoreboard](./SCOREBOARD.md) records the synthetic controls, scale benchmark and remaining audit queue.
+The [research report](./REPORT.md) covers the measured public benchmark. The [scoreboard](./SCOREBOARD.md) records the synthetic control, Parquet scale benchmark and public split replay.
