@@ -1,6 +1,7 @@
 """Recompute a full validation intervention receipt from its raw prediction arrays."""
 
 import argparse
+import gzip
 import hashlib
 import json
 import math
@@ -108,7 +109,8 @@ def verify_stratum(db, location, stratum, where, normalizer, seed, resamples):
 
 
 def verify(report_path, source_dir, artifact_path=None):
-    report = json.loads(report_path.read_bytes())
+    payload = report_path.read_bytes()
+    report = json.loads(gzip.decompress(payload) if report_path.suffix == ".gz" else payload)
     check(not report["smoke"] and report["training_complete"], "Expected a completed full validation receipt")
     artifact_receipt = report["row_artifact"]
     artifact_path = artifact_path or report_path.with_name(artifact_receipt["file"])
