@@ -1,0 +1,1543 @@
+{
+  "configuration": {
+    "anchor_history": "Link CreationDate <= query anchor with both posts created by the anchor, all link types",
+    "features": [
+      "title_unigram_cosine",
+      "title_bigram_cosine",
+      "tag_cosine",
+      "log1p_past_incoming_links",
+      "same_post"
+    ],
+    "hash_bins": 1048576,
+    "historical_popularity": "Raw count of those links by RelatedPostId",
+    "l2_lambda": 0.001,
+    "negative_sampling": "Official positives excluded. Include source if eligible, then up to 16 draws weighted by prior incoming link count, then fill with uniform draws, all without replacement.",
+    "negatives_per_query_max": 64,
+    "optimizer": "SciPy L-BFGS-B, zero initialization, analytic gradient, ftol 1e-13, gtol 1e-10, maxiter 250",
+    "popularity_draws_per_query_max": 16,
+    "rng": "PCG64",
+    "scoring": "Exhaustive dot-product scoring on all posts with CreationDate <= anchor. Equal scores broken by ascending raw post ID.",
+    "seed": 42,
+    "snapshot_sensitivity": "Fit and score original unmasked Title and Tags with the same pairs, features, objective and optimizer",
+    "tag_token_pattern": "<([^<>]+)>",
+    "text_representation": "Binary nonnegative hashed term presence with L2 row normalization, no fitted vocabulary or IDF",
+    "title_stop_words": "sklearn english",
+    "title_token_pattern": "(?u)\\b\\w+\\b",
+    "top_k": 100,
+    "training_objective": "Mean logistic loss over every positive-minus-negative feature difference, with L2 penalty of lambda/2 times squared weight norm"
+  },
+  "data_script_sha256": "c6f4bd67209db3da9ef190f5e77aaa7fb2cd6f329e66f3a292d25ccdbbdae223",
+  "duckdb_threads": 4,
+  "evaluation_anchors": {
+    "test": [
+      {
+        "anchor": "2021-01-01T00:00:00",
+        "catalog_size": 333893,
+        "confirmed_future_tag_overwrites": 3955,
+        "confirmed_future_title_overwrites": 771,
+        "historical_link_count": 60392,
+        "masked_snapshot_tags_by_status": {
+          "tied_history": 182
+        },
+        "masked_snapshot_titles_by_status": {
+          "tied_history": 204
+        },
+        "posts_with_substituted_text": 4592,
+        "queries": 258,
+        "queries_with_substituted_text": 82,
+        "substituted_tag_slots": 3961,
+        "substituted_title_slots": 871,
+        "tags_status": {
+          "available": 163566,
+          "missing_history": 170145,
+          "tied_history": 182
+        },
+        "title_status": {
+          "available": 163544,
+          "missing_history": 169199,
+          "null_history": 946,
+          "tied_history": 204
+        }
+      }
+    ],
+    "val": [
+      {
+        "anchor": "2020-10-01T00:00:00",
+        "catalog_size": 324981,
+        "confirmed_future_tag_overwrites": 4401,
+        "confirmed_future_title_overwrites": 848,
+        "historical_link_count": 58099,
+        "masked_snapshot_tags_by_status": {
+          "tied_history": 180
+        },
+        "masked_snapshot_titles_by_status": {
+          "tied_history": 204
+        },
+        "posts_with_substituted_text": 5075,
+        "queries": 226,
+        "queries_with_substituted_text": 57,
+        "substituted_tag_slots": 4407,
+        "substituted_title_slots": 948,
+        "tags_status": {
+          "available": 158834,
+          "missing_history": 165967,
+          "tied_history": 180
+        },
+        "title_status": {
+          "available": 158810,
+          "missing_history": 165059,
+          "null_history": 908,
+          "tied_history": 204
+        }
+      }
+    ]
+  },
+  "features_script_sha256": "d829c553c6903a3514deb352bc633287a2a31308cae73ede98e3a011f5c7b0f0",
+  "fits": {
+    "historical": {
+      "final_objective": 0.24730649462199317,
+      "gradient_max_abs": 3.4351059789630017e-09,
+      "initial_objective": 0.6931471805599453,
+      "iterations": 26,
+      "objective_evaluations": 28,
+      "paired_feature_matrix_sha256": "e92128752331914cf7fe0e117c693be6b084c5a86a20b4748a15ec233b0b5763",
+      "weights": {
+        "log1p_past_incoming_links": 0.5218240220995184,
+        "same_post": -5.348697669280708,
+        "tag_cosine": 4.994585624041899,
+        "title_bigram_cosine": -2.1594893566111875,
+        "title_unigram_cosine": 4.459140232896589
+      }
+    },
+    "raw_snapshot": {
+      "final_objective": 0.22303497796708366,
+      "gradient_max_abs": 3.5175278054883075e-11,
+      "initial_objective": 0.6931471805599453,
+      "iterations": 22,
+      "objective_evaluations": 24,
+      "paired_feature_matrix_sha256": "d75d9c33156b97eafaf58c64d8343a849e1b605093854098c1db052452a58025",
+      "weights": {
+        "log1p_past_incoming_links": 0.5110852808868143,
+        "same_post": -5.208218989123588,
+        "tag_cosine": 5.51711848781594,
+        "title_bigram_cosine": -2.1760267037155465,
+        "title_unigram_cosine": 3.9861730590913345
+      }
+    },
+    "snapshot": {
+      "final_objective": 0.22344198828731732,
+      "gradient_max_abs": 2.1520066974083096e-09,
+      "initial_objective": 0.6931471805599453,
+      "iterations": 21,
+      "objective_evaluations": 23,
+      "paired_feature_matrix_sha256": "dc06954b19346c96257ac96b3499af6ef6a5fe038c1780cdd09df05510891dba",
+      "weights": {
+        "log1p_past_incoming_links": 0.5112619388027768,
+        "same_post": -5.211311197734323,
+        "tag_cosine": 5.51610380007206,
+        "title_bigram_cosine": -2.1710032720556627,
+        "title_unigram_cosine": 3.986184891428347
+      }
+    }
+  },
+  "results_sha256": "cbd1eb63e99f359a1518d5103c51a1448c85caea24608d38c4a967b520ba8f37",
+  "runtime_packages": {
+    "duckdb": "1.5.6",
+    "numpy": "2.5.4",
+    "python": "3.12.14",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1"
+  },
+  "sources": {
+    "dataset_revision": "21d7284df2a9621c71f21bc4a1a30b7e8effb8dd",
+    "dataset_url": "https://huggingface.co/datasets/stanford-star/relbench-v1",
+    "eval_k": 100,
+    "label_replay": {
+      "test": {
+        "anchors": 1,
+        "candidates": 333893,
+        "first_anchor": "2021-01-01T00:00:00",
+        "last_anchor": "2021-01-01T00:00:00",
+        "positive_pairs": 359,
+        "queries": 258
+      },
+      "train": {
+        "anchors": 40,
+        "first_anchor": "2010-10-14T00:00:00",
+        "last_anchor": "2020-07-02T00:00:00",
+        "positive_pairs": 7162,
+        "queries": 5855
+      },
+      "val": {
+        "anchors": 1,
+        "candidates": 324981,
+        "first_anchor": "2020-10-01T00:00:00",
+        "last_anchor": "2020-10-01T00:00:00",
+        "positive_pairs": 294,
+        "queries": 226
+      }
+    },
+    "label_window_days": 91,
+    "source_sha256": {
+      "db/postHistory.parquet": "ceb2680328d30b2e5ce57572dcc659446556450481fadab4e6384a35979ec8ec",
+      "db/postLinks.parquet": "a3b6f7fcd52115004bed2e077a842e3e625c19cec838daed77941990195ce40d",
+      "db/posts.parquet": "a49e3c5e55e45212230c6ad290bb352930e9a4dc4a3a9882b36121a0566fbd3b",
+      "manifest.yaml": "154ff5950daf9a283ead0654abf24f6e72bd705cce1aeea7b7647f25613772e8",
+      "tasks/post-post-related/manifest.yaml": "8be2548354dde3e291d79dfecfc8b1d32b1283bd5eb1fe58fcef9b2a6350f59e",
+      "tasks/post-post-related/test.parquet": "0ace58143510e69510dd12e1e576d2e8d31efe579682d6af776c79cb6dd68bb6",
+      "tasks/post-post-related/train.parquet": "7f80dc478a33c93cc45155b706bc0ac504a84d2f38430005098423efa403cade",
+      "tasks/post-post-related/val.parquet": "929fea1f1b0233b4ead396d034de053fc00235c8903e074900f9693360a8dc92"
+    },
+    "task": "rel-stack/post-post-related"
+  },
+  "task": "rel-stack/post-post-related",
+  "training_anchors": [
+    {
+      "anchor": "2010-10-14T00:00:00",
+      "catalog_size": 3310,
+      "comparisons_with_changed_feature_differences": 905,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 357,
+      "comparisons_with_substituted_positive": 768,
+      "comparisons_with_substituted_source": 896,
+      "comparisons_with_substituted_text": 1174,
+      "confirmed_future_tag_overwrites": 303,
+      "confirmed_future_title_overwrites": 128,
+      "historical_link_count": 138,
+      "masked_snapshot_tags_by_status": {},
+      "masked_snapshot_titles_by_status": {},
+      "posts_with_substituted_text": 393,
+      "queries": 19,
+      "substituted_tag_slots": 303,
+      "substituted_title_slots": 175,
+      "tags_status": {
+        "available": 831,
+        "missing_history": 2479
+      },
+      "title_status": {
+        "available": 831,
+        "missing_history": 2479
+      },
+      "training_comparisons": 1472
+    },
+    {
+      "anchor": "2011-01-13T00:00:00",
+      "catalog_size": 5698,
+      "comparisons_with_changed_feature_differences": 458,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 129,
+      "comparisons_with_substituted_positive": 448,
+      "comparisons_with_substituted_source": 512,
+      "comparisons_with_substituted_text": 576,
+      "confirmed_future_tag_overwrites": 450,
+      "confirmed_future_title_overwrites": 195,
+      "historical_link_count": 266,
+      "masked_snapshot_tags_by_status": {},
+      "masked_snapshot_titles_by_status": {},
+      "posts_with_substituted_text": 593,
+      "queries": 9,
+      "substituted_tag_slots": 451,
+      "substituted_title_slots": 270,
+      "tags_status": {
+        "available": 1573,
+        "missing_history": 4125
+      },
+      "title_status": {
+        "available": 1573,
+        "missing_history": 4125
+      },
+      "training_comparisons": 576
+    },
+    {
+      "anchor": "2011-04-14T00:00:00",
+      "catalog_size": 8680,
+      "comparisons_with_changed_feature_differences": 256,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 70,
+      "comparisons_with_substituted_positive": 320,
+      "comparisons_with_substituted_source": 256,
+      "comparisons_with_substituted_text": 384,
+      "confirmed_future_tag_overwrites": 622,
+      "confirmed_future_title_overwrites": 266,
+      "historical_link_count": 487,
+      "masked_snapshot_tags_by_status": {
+        "null_history": 1
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 1
+      },
+      "posts_with_substituted_text": 819,
+      "queries": 6,
+      "substituted_tag_slots": 623,
+      "substituted_title_slots": 358,
+      "tags_status": {
+        "available": 2657,
+        "missing_history": 6022,
+        "null_history": 1
+      },
+      "title_status": {
+        "available": 2657,
+        "missing_history": 6022,
+        "tied_history": 1
+      },
+      "training_comparisons": 384
+    },
+    {
+      "anchor": "2011-07-14T00:00:00",
+      "catalog_size": 11802,
+      "comparisons_with_changed_feature_differences": 67,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 69,
+      "comparisons_with_substituted_positive": 64,
+      "comparisons_with_substituted_source": 64,
+      "comparisons_with_substituted_text": 172,
+      "confirmed_future_tag_overwrites": 822,
+      "confirmed_future_title_overwrites": 296,
+      "historical_link_count": 713,
+      "masked_snapshot_tags_by_status": {},
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 1
+      },
+      "posts_with_substituted_text": 1047,
+      "queries": 6,
+      "substituted_tag_slots": 823,
+      "substituted_title_slots": 393,
+      "tags_status": {
+        "available": 3870,
+        "missing_history": 7932
+      },
+      "title_status": {
+        "available": 3869,
+        "missing_history": 7932,
+        "tied_history": 1
+      },
+      "training_comparisons": 384
+    },
+    {
+      "anchor": "2011-10-13T00:00:00",
+      "catalog_size": 15264,
+      "comparisons_with_changed_feature_differences": 201,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 119,
+      "comparisons_with_substituted_positive": 256,
+      "comparisons_with_substituted_source": 320,
+      "comparisons_with_substituted_text": 448,
+      "confirmed_future_tag_overwrites": 1016,
+      "confirmed_future_title_overwrites": 316,
+      "historical_link_count": 1007,
+      "masked_snapshot_tags_by_status": {},
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 1
+      },
+      "posts_with_substituted_text": 1246,
+      "queries": 10,
+      "substituted_tag_slots": 1018,
+      "substituted_title_slots": 414,
+      "tags_status": {
+        "available": 5205,
+        "missing_history": 10059
+      },
+      "title_status": {
+        "available": 5204,
+        "missing_history": 10059,
+        "tied_history": 1
+      },
+      "training_comparisons": 768
+    },
+    {
+      "anchor": "2012-01-12T00:00:00",
+      "catalog_size": 18772,
+      "comparisons_with_changed_feature_differences": 527,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 236,
+      "comparisons_with_substituted_positive": 448,
+      "comparisons_with_substituted_source": 640,
+      "comparisons_with_substituted_text": 925,
+      "confirmed_future_tag_overwrites": 1244,
+      "confirmed_future_title_overwrites": 359,
+      "historical_link_count": 1324,
+      "masked_snapshot_tags_by_status": {},
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 1
+      },
+      "posts_with_substituted_text": 1494,
+      "queries": 21,
+      "substituted_tag_slots": 1247,
+      "substituted_title_slots": 457,
+      "tags_status": {
+        "available": 6601,
+        "missing_history": 12171
+      },
+      "title_status": {
+        "available": 6600,
+        "missing_history": 12171,
+        "tied_history": 1
+      },
+      "training_comparisons": 1536
+    },
+    {
+      "anchor": "2012-04-12T00:00:00",
+      "catalog_size": 23335,
+      "comparisons_with_changed_feature_differences": 864,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 354,
+      "comparisons_with_substituted_positive": 1216,
+      "comparisons_with_substituted_source": 768,
+      "comparisons_with_substituted_text": 1766,
+      "confirmed_future_tag_overwrites": 1566,
+      "confirmed_future_title_overwrites": 442,
+      "historical_link_count": 1771,
+      "masked_snapshot_tags_by_status": {},
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 1
+      },
+      "posts_with_substituted_text": 1850,
+      "queries": 28,
+      "substituted_tag_slots": 1569,
+      "substituted_title_slots": 541,
+      "tags_status": {
+        "available": 8475,
+        "missing_history": 14860
+      },
+      "title_status": {
+        "available": 8474,
+        "missing_history": 14860,
+        "tied_history": 1
+      },
+      "training_comparisons": 2368
+    },
+    {
+      "anchor": "2012-07-12T00:00:00",
+      "catalog_size": 28256,
+      "comparisons_with_changed_feature_differences": 1641,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 547,
+      "comparisons_with_substituted_positive": 1664,
+      "comparisons_with_substituted_source": 1280,
+      "comparisons_with_substituted_text": 2552,
+      "confirmed_future_tag_overwrites": 1875,
+      "confirmed_future_title_overwrites": 494,
+      "historical_link_count": 2330,
+      "masked_snapshot_tags_by_status": {},
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 1
+      },
+      "posts_with_substituted_text": 2195,
+      "queries": 51,
+      "substituted_tag_slots": 1880,
+      "substituted_title_slots": 594,
+      "tags_status": {
+        "available": 10444,
+        "missing_history": 17812
+      },
+      "title_status": {
+        "available": 10443,
+        "missing_history": 17812,
+        "tied_history": 1
+      },
+      "training_comparisons": 3712
+    },
+    {
+      "anchor": "2012-10-11T00:00:00",
+      "catalog_size": 33305,
+      "comparisons_with_changed_feature_differences": 2993,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 732,
+      "comparisons_with_substituted_positive": 2816,
+      "comparisons_with_substituted_source": 2176,
+      "comparisons_with_substituted_text": 4173,
+      "confirmed_future_tag_overwrites": 2152,
+      "confirmed_future_title_overwrites": 533,
+      "historical_link_count": 2969,
+      "masked_snapshot_tags_by_status": {},
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 3
+      },
+      "posts_with_substituted_text": 2483,
+      "queries": 66,
+      "substituted_tag_slots": 2158,
+      "substituted_title_slots": 634,
+      "tags_status": {
+        "available": 12568,
+        "missing_history": 20737
+      },
+      "title_status": {
+        "available": 12565,
+        "missing_history": 20737,
+        "tied_history": 3
+      },
+      "training_comparisons": 5056
+    },
+    {
+      "anchor": "2013-01-10T00:00:00",
+      "catalog_size": 38352,
+      "comparisons_with_changed_feature_differences": 4032,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 2084,
+      "comparisons_with_substituted_positive": 4736,
+      "comparisons_with_substituted_source": 1536,
+      "comparisons_with_substituted_text": 6880,
+      "confirmed_future_tag_overwrites": 2546,
+      "confirmed_future_title_overwrites": 637,
+      "historical_link_count": 3514,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 2
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 6
+      },
+      "posts_with_substituted_text": 2928,
+      "queries": 220,
+      "substituted_tag_slots": 2554,
+      "substituted_title_slots": 738,
+      "tags_status": {
+        "available": 14889,
+        "missing_history": 23461,
+        "tied_history": 2
+      },
+      "title_status": {
+        "available": 14885,
+        "missing_history": 23461,
+        "tied_history": 6
+      },
+      "training_comparisons": 14848
+    },
+    {
+      "anchor": "2013-04-11T00:00:00",
+      "catalog_size": 44078,
+      "comparisons_with_changed_feature_differences": 1106,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 393,
+      "comparisons_with_substituted_positive": 1216,
+      "comparisons_with_substituted_source": 1344,
+      "comparisons_with_substituted_text": 2050,
+      "confirmed_future_tag_overwrites": 3009,
+      "confirmed_future_title_overwrites": 800,
+      "historical_link_count": 4342,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 5
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 10
+      },
+      "posts_with_substituted_text": 3473,
+      "queries": 36,
+      "substituted_tag_slots": 3016,
+      "substituted_title_slots": 902,
+      "tags_status": {
+        "available": 17551,
+        "missing_history": 26522,
+        "tied_history": 5
+      },
+      "title_status": {
+        "available": 17546,
+        "missing_history": 26522,
+        "tied_history": 10
+      },
+      "training_comparisons": 2432
+    },
+    {
+      "anchor": "2013-07-11T00:00:00",
+      "catalog_size": 50481,
+      "comparisons_with_changed_feature_differences": 2567,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 1,
+      "comparisons_with_substituted_negative": 820,
+      "comparisons_with_substituted_positive": 2368,
+      "comparisons_with_substituted_source": 2624,
+      "comparisons_with_substituted_text": 3890,
+      "confirmed_future_tag_overwrites": 3464,
+      "confirmed_future_title_overwrites": 816,
+      "historical_link_count": 5173,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 18
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 15
+      },
+      "posts_with_substituted_text": 3911,
+      "queries": 71,
+      "substituted_tag_slots": 3470,
+      "substituted_title_slots": 922,
+      "tags_status": {
+        "available": 20520,
+        "missing_history": 29943,
+        "tied_history": 18
+      },
+      "title_status": {
+        "available": 20523,
+        "missing_history": 29943,
+        "tied_history": 15
+      },
+      "training_comparisons": 5312
+    },
+    {
+      "anchor": "2013-10-10T00:00:00",
+      "catalog_size": 57184,
+      "comparisons_with_changed_feature_differences": 1898,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 711,
+      "comparisons_with_substituted_positive": 1664,
+      "comparisons_with_substituted_source": 1280,
+      "comparisons_with_substituted_text": 2852,
+      "confirmed_future_tag_overwrites": 3764,
+      "confirmed_future_title_overwrites": 757,
+      "historical_link_count": 6053,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 28
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 28
+      },
+      "posts_with_substituted_text": 4165,
+      "queries": 67,
+      "substituted_tag_slots": 3770,
+      "substituted_title_slots": 863,
+      "tags_status": {
+        "available": 23586,
+        "missing_history": 33570,
+        "tied_history": 28
+      },
+      "title_status": {
+        "available": 23586,
+        "missing_history": 33570,
+        "tied_history": 28
+      },
+      "training_comparisons": 5120
+    },
+    {
+      "anchor": "2014-01-09T00:00:00",
+      "catalog_size": 63502,
+      "comparisons_with_changed_feature_differences": 2372,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 786,
+      "comparisons_with_substituted_positive": 2048,
+      "comparisons_with_substituted_source": 2048,
+      "comparisons_with_substituted_text": 3564,
+      "confirmed_future_tag_overwrites": 4208,
+      "confirmed_future_title_overwrites": 844,
+      "historical_link_count": 6932,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 32
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 33
+      },
+      "posts_with_substituted_text": 4638,
+      "queries": 73,
+      "substituted_tag_slots": 4214,
+      "substituted_title_slots": 949,
+      "tags_status": {
+        "available": 26511,
+        "missing_history": 36959,
+        "tied_history": 32
+      },
+      "title_status": {
+        "available": 26510,
+        "missing_history": 36959,
+        "tied_history": 33
+      },
+      "training_comparisons": 5504
+    },
+    {
+      "anchor": "2014-04-10T00:00:00",
+      "catalog_size": 71523,
+      "comparisons_with_changed_feature_differences": 2090,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 627,
+      "comparisons_with_substituted_positive": 1792,
+      "comparisons_with_substituted_source": 1472,
+      "comparisons_with_substituted_text": 2997,
+      "confirmed_future_tag_overwrites": 4740,
+      "confirmed_future_title_overwrites": 952,
+      "historical_link_count": 8243,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 39
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 38
+      },
+      "posts_with_substituted_text": 5219,
+      "queries": 65,
+      "substituted_tag_slots": 4746,
+      "substituted_title_slots": 1060,
+      "tags_status": {
+        "available": 30484,
+        "missing_history": 41000,
+        "tied_history": 39
+      },
+      "title_status": {
+        "available": 30485,
+        "missing_history": 41000,
+        "tied_history": 38
+      },
+      "training_comparisons": 4672
+    },
+    {
+      "anchor": "2014-07-10T00:00:00",
+      "catalog_size": 79892,
+      "comparisons_with_changed_feature_differences": 2353,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 656,
+      "comparisons_with_substituted_positive": 2112,
+      "comparisons_with_substituted_source": 1728,
+      "comparisons_with_substituted_text": 3241,
+      "confirmed_future_tag_overwrites": 5209,
+      "confirmed_future_title_overwrites": 1072,
+      "historical_link_count": 9520,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 47
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 43
+      },
+      "posts_with_substituted_text": 5756,
+      "queries": 69,
+      "substituted_tag_slots": 5217,
+      "substituted_title_slots": 1185,
+      "tags_status": {
+        "available": 34556,
+        "missing_history": 45289,
+        "tied_history": 47
+      },
+      "title_status": {
+        "available": 34560,
+        "missing_history": 45289,
+        "tied_history": 43
+      },
+      "training_comparisons": 4864
+    },
+    {
+      "anchor": "2014-10-09T00:00:00",
+      "catalog_size": 87977,
+      "comparisons_with_changed_feature_differences": 4153,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 2,
+      "comparisons_with_substituted_negative": 1033,
+      "comparisons_with_substituted_positive": 3840,
+      "comparisons_with_substituted_source": 3136,
+      "comparisons_with_substituted_text": 5393,
+      "confirmed_future_tag_overwrites": 5660,
+      "confirmed_future_title_overwrites": 1184,
+      "historical_link_count": 10612,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 48
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 45
+      },
+      "posts_with_substituted_text": 6267,
+      "queries": 108,
+      "substituted_tag_slots": 5671,
+      "substituted_title_slots": 1299,
+      "tags_status": {
+        "available": 38397,
+        "missing_history": 49532,
+        "tied_history": 48
+      },
+      "title_status": {
+        "available": 38400,
+        "missing_history": 49532,
+        "tied_history": 45
+      },
+      "training_comparisons": 7744
+    },
+    {
+      "anchor": "2015-01-08T00:00:00",
+      "catalog_size": 96090,
+      "comparisons_with_changed_feature_differences": 7585,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 1,
+      "comparisons_with_substituted_negative": 1742,
+      "comparisons_with_substituted_positive": 6848,
+      "comparisons_with_substituted_source": 6400,
+      "comparisons_with_substituted_text": 9844,
+      "confirmed_future_tag_overwrites": 6102,
+      "confirmed_future_title_overwrites": 1200,
+      "historical_link_count": 11958,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 50
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 53
+      },
+      "posts_with_substituted_text": 6709,
+      "queries": 165,
+      "substituted_tag_slots": 6113,
+      "substituted_title_slots": 1315,
+      "tags_status": {
+        "available": 42377,
+        "missing_history": 53663,
+        "tied_history": 50
+      },
+      "title_status": {
+        "available": 42374,
+        "missing_history": 53663,
+        "tied_history": 53
+      },
+      "training_comparisons": 12992
+    },
+    {
+      "anchor": "2015-04-09T00:00:00",
+      "catalog_size": 105036,
+      "comparisons_with_changed_feature_differences": 3370,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 1052,
+      "comparisons_with_substituted_positive": 4160,
+      "comparisons_with_substituted_source": 2560,
+      "comparisons_with_substituted_text": 5522,
+      "confirmed_future_tag_overwrites": 6614,
+      "confirmed_future_title_overwrites": 1197,
+      "historical_link_count": 13732,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 59
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 59
+      },
+      "posts_with_substituted_text": 7221,
+      "queries": 100,
+      "substituted_tag_slots": 6626,
+      "substituted_title_slots": 1314,
+      "tags_status": {
+        "available": 46881,
+        "missing_history": 58096,
+        "tied_history": 59
+      },
+      "title_status": {
+        "available": 46881,
+        "missing_history": 58096,
+        "tied_history": 59
+      },
+      "training_comparisons": 8192
+    },
+    {
+      "anchor": "2015-07-09T00:00:00",
+      "catalog_size": 114667,
+      "comparisons_with_changed_feature_differences": 5664,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 0,
+      "comparisons_with_substituted_negative": 1334,
+      "comparisons_with_substituted_positive": 5120,
+      "comparisons_with_substituted_source": 4800,
+      "comparisons_with_substituted_text": 7700,
+      "confirmed_future_tag_overwrites": 6978,
+      "confirmed_future_title_overwrites": 1270,
+      "historical_link_count": 15386,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 66
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 69
+      },
+      "posts_with_substituted_text": 7627,
+      "queries": 134,
+      "substituted_tag_slots": 6989,
+      "substituted_title_slots": 1386,
+      "tags_status": {
+        "available": 51767,
+        "missing_history": 62834,
+        "tied_history": 66
+      },
+      "title_status": {
+        "available": 51764,
+        "missing_history": 62834,
+        "tied_history": 69
+      },
+      "training_comparisons": 10688
+    },
+    {
+      "anchor": "2015-10-08T00:00:00",
+      "catalog_size": 123997,
+      "comparisons_with_changed_feature_differences": 5041,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 66,
+      "comparisons_with_substituted_negative": 1460,
+      "comparisons_with_substituted_positive": 5056,
+      "comparisons_with_substituted_source": 4288,
+      "comparisons_with_substituted_text": 7505,
+      "confirmed_future_tag_overwrites": 7465,
+      "confirmed_future_title_overwrites": 1310,
+      "historical_link_count": 17072,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 70
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 75
+      },
+      "posts_with_substituted_text": 8125,
+      "queries": 142,
+      "substituted_tag_slots": 7478,
+      "substituted_title_slots": 1424,
+      "tags_status": {
+        "available": 56374,
+        "missing_history": 67553,
+        "tied_history": 70
+      },
+      "title_status": {
+        "available": 56369,
+        "missing_history": 67553,
+        "tied_history": 75
+      },
+      "training_comparisons": 11584
+    },
+    {
+      "anchor": "2016-01-07T00:00:00",
+      "catalog_size": 133137,
+      "comparisons_with_changed_feature_differences": 4589,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 192,
+      "comparisons_with_substituted_negative": 1250,
+      "comparisons_with_substituted_positive": 4032,
+      "comparisons_with_substituted_source": 4480,
+      "comparisons_with_substituted_text": 6741,
+      "confirmed_future_tag_overwrites": 7855,
+      "confirmed_future_title_overwrites": 1316,
+      "historical_link_count": 18699,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 77
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 82
+      },
+      "posts_with_substituted_text": 8536,
+      "queries": 118,
+      "substituted_tag_slots": 7865,
+      "substituted_title_slots": 1428,
+      "tags_status": {
+        "available": 60961,
+        "missing_history": 72099,
+        "tied_history": 77
+      },
+      "title_status": {
+        "available": 60956,
+        "missing_history": 72099,
+        "tied_history": 82
+      },
+      "training_comparisons": 10560
+    },
+    {
+      "anchor": "2016-04-07T00:00:00",
+      "catalog_size": 142925,
+      "comparisons_with_changed_feature_differences": 5343,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 2,
+      "comparisons_with_substituted_negative": 1267,
+      "comparisons_with_substituted_positive": 4096,
+      "comparisons_with_substituted_source": 4224,
+      "comparisons_with_substituted_text": 7178,
+      "confirmed_future_tag_overwrites": 8436,
+      "confirmed_future_title_overwrites": 1393,
+      "historical_link_count": 20524,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 78
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 86
+      },
+      "posts_with_substituted_text": 9148,
+      "queries": 143,
+      "substituted_tag_slots": 8445,
+      "substituted_title_slots": 1505,
+      "tags_status": {
+        "available": 65995,
+        "missing_history": 76852,
+        "tied_history": 78
+      },
+      "title_status": {
+        "available": 65987,
+        "missing_history": 76852,
+        "tied_history": 86
+      },
+      "training_comparisons": 10816
+    },
+    {
+      "anchor": "2016-07-07T00:00:00",
+      "catalog_size": 152914,
+      "comparisons_with_changed_feature_differences": 4618,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 1,
+      "comparisons_with_substituted_negative": 1146,
+      "comparisons_with_substituted_positive": 3584,
+      "comparisons_with_substituted_source": 4032,
+      "comparisons_with_substituted_text": 6045,
+      "confirmed_future_tag_overwrites": 8836,
+      "confirmed_future_title_overwrites": 1385,
+      "historical_link_count": 22198,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 86
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 95
+      },
+      "posts_with_substituted_text": 9555,
+      "queries": 130,
+      "substituted_tag_slots": 8847,
+      "substituted_title_slots": 1497,
+      "tags_status": {
+        "available": 70995,
+        "missing_history": 81833,
+        "tied_history": 86
+      },
+      "title_status": {
+        "available": 70986,
+        "missing_history": 81833,
+        "tied_history": 95
+      },
+      "training_comparisons": 9984
+    },
+    {
+      "anchor": "2016-10-06T00:00:00",
+      "catalog_size": 163131,
+      "comparisons_with_changed_feature_differences": 6392,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 3,
+      "comparisons_with_substituted_negative": 1641,
+      "comparisons_with_substituted_positive": 5440,
+      "comparisons_with_substituted_source": 5760,
+      "comparisons_with_substituted_text": 9516,
+      "confirmed_future_tag_overwrites": 8989,
+      "confirmed_future_title_overwrites": 1379,
+      "historical_link_count": 24217,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 90
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 107
+      },
+      "posts_with_substituted_text": 9756,
+      "queries": 183,
+      "substituted_tag_slots": 9001,
+      "substituted_title_slots": 1492,
+      "tags_status": {
+        "available": 76128,
+        "missing_history": 86913,
+        "tied_history": 90
+      },
+      "title_status": {
+        "available": 76111,
+        "missing_history": 86913,
+        "tied_history": 107
+      },
+      "training_comparisons": 15232
+    },
+    {
+      "anchor": "2017-01-05T00:00:00",
+      "catalog_size": 173988,
+      "comparisons_with_changed_feature_differences": 9353,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 65,
+      "comparisons_with_substituted_negative": 2071,
+      "comparisons_with_substituted_positive": 6656,
+      "comparisons_with_substituted_source": 8384,
+      "comparisons_with_substituted_text": 12725,
+      "confirmed_future_tag_overwrites": 9401,
+      "confirmed_future_title_overwrites": 1377,
+      "historical_link_count": 26366,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 100
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 118
+      },
+      "posts_with_substituted_text": 10176,
+      "queries": 224,
+      "substituted_tag_slots": 9412,
+      "substituted_title_slots": 1491,
+      "tags_status": {
+        "available": 81770,
+        "missing_history": 92118,
+        "tied_history": 100
+      },
+      "title_status": {
+        "available": 81752,
+        "missing_history": 92054,
+        "null_history": 64,
+        "tied_history": 118
+      },
+      "training_comparisons": 19200
+    },
+    {
+      "anchor": "2017-04-06T00:00:00",
+      "catalog_size": 185665,
+      "comparisons_with_changed_feature_differences": 9335,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 133,
+      "comparisons_with_substituted_negative": 2031,
+      "comparisons_with_substituted_positive": 7808,
+      "comparisons_with_substituted_source": 7104,
+      "comparisons_with_substituted_text": 11908,
+      "confirmed_future_tag_overwrites": 9013,
+      "confirmed_future_title_overwrites": 1291,
+      "historical_link_count": 28703,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 112
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 132
+      },
+      "posts_with_substituted_text": 9780,
+      "queries": 292,
+      "substituted_tag_slots": 9025,
+      "substituted_title_slots": 1406,
+      "tags_status": {
+        "available": 87844,
+        "missing_history": 97709,
+        "tied_history": 112
+      },
+      "title_status": {
+        "available": 87824,
+        "missing_history": 97513,
+        "null_history": 196,
+        "tied_history": 132
+      },
+      "training_comparisons": 20864
+    },
+    {
+      "anchor": "2017-07-06T00:00:00",
+      "catalog_size": 196523,
+      "comparisons_with_changed_feature_differences": 7266,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 9,
+      "comparisons_with_substituted_negative": 1714,
+      "comparisons_with_substituted_positive": 5952,
+      "comparisons_with_substituted_source": 5760,
+      "comparisons_with_substituted_text": 10343,
+      "confirmed_future_tag_overwrites": 8340,
+      "confirmed_future_title_overwrites": 1291,
+      "historical_link_count": 30804,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 114
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 133
+      },
+      "posts_with_substituted_text": 9146,
+      "queries": 251,
+      "substituted_tag_slots": 8352,
+      "substituted_title_slots": 1406,
+      "tags_status": {
+        "available": 93359,
+        "missing_history": 103050,
+        "tied_history": 114
+      },
+      "title_status": {
+        "available": 93340,
+        "missing_history": 102708,
+        "null_history": 342,
+        "tied_history": 133
+      },
+      "training_comparisons": 19712
+    },
+    {
+      "anchor": "2017-10-05T00:00:00",
+      "catalog_size": 206379,
+      "comparisons_with_changed_feature_differences": 4891,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 3,
+      "comparisons_with_substituted_negative": 1209,
+      "comparisons_with_substituted_positive": 3776,
+      "comparisons_with_substituted_source": 4608,
+      "comparisons_with_substituted_text": 7174,
+      "confirmed_future_tag_overwrites": 7966,
+      "confirmed_future_title_overwrites": 1248,
+      "historical_link_count": 32803,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 120
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 136
+      },
+      "posts_with_substituted_text": 8751,
+      "queries": 201,
+      "substituted_tag_slots": 7976,
+      "substituted_title_slots": 1364,
+      "tags_status": {
+        "available": 98257,
+        "missing_history": 108002,
+        "tied_history": 120
+      },
+      "title_status": {
+        "available": 98241,
+        "missing_history": 107612,
+        "null_history": 390,
+        "tied_history": 136
+      },
+      "training_comparisons": 14912
+    },
+    {
+      "anchor": "2018-01-04T00:00:00",
+      "catalog_size": 216094,
+      "comparisons_with_changed_feature_differences": 5031,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 65,
+      "comparisons_with_substituted_negative": 1120,
+      "comparisons_with_substituted_positive": 3584,
+      "comparisons_with_substituted_source": 4224,
+      "comparisons_with_substituted_text": 7200,
+      "confirmed_future_tag_overwrites": 7182,
+      "confirmed_future_title_overwrites": 1202,
+      "historical_link_count": 34584,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 124
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 137
+      },
+      "posts_with_substituted_text": 7969,
+      "queries": 206,
+      "substituted_tag_slots": 7193,
+      "substituted_title_slots": 1318,
+      "tags_status": {
+        "available": 103089,
+        "missing_history": 112881,
+        "tied_history": 124
+      },
+      "title_status": {
+        "available": 103076,
+        "missing_history": 112321,
+        "null_history": 560,
+        "tied_history": 137
+      },
+      "training_comparisons": 15616
+    },
+    {
+      "anchor": "2018-04-05T00:00:00",
+      "catalog_size": 226386,
+      "comparisons_with_changed_feature_differences": 4728,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 66,
+      "comparisons_with_substituted_negative": 871,
+      "comparisons_with_substituted_positive": 3712,
+      "comparisons_with_substituted_source": 3776,
+      "comparisons_with_substituted_text": 6603,
+      "confirmed_future_tag_overwrites": 6984,
+      "confirmed_future_title_overwrites": 1169,
+      "historical_link_count": 36533,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 129
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 144
+      },
+      "posts_with_substituted_text": 7759,
+      "queries": 193,
+      "substituted_tag_slots": 6996,
+      "substituted_title_slots": 1286,
+      "tags_status": {
+        "available": 108218,
+        "missing_history": 118039,
+        "tied_history": 129
+      },
+      "title_status": {
+        "available": 108203,
+        "missing_history": 117415,
+        "null_history": 624,
+        "tied_history": 144
+      },
+      "training_comparisons": 14272
+    },
+    {
+      "anchor": "2018-07-05T00:00:00",
+      "catalog_size": 236632,
+      "comparisons_with_changed_feature_differences": 13059,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 132,
+      "comparisons_with_substituted_negative": 2308,
+      "comparisons_with_substituted_positive": 11456,
+      "comparisons_with_substituted_source": 10752,
+      "comparisons_with_substituted_text": 19972,
+      "confirmed_future_tag_overwrites": 6902,
+      "confirmed_future_title_overwrites": 1167,
+      "historical_link_count": 38396,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 131
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 156
+      },
+      "posts_with_substituted_text": 7687,
+      "queries": 485,
+      "substituted_tag_slots": 6914,
+      "substituted_title_slots": 1279,
+      "tags_status": {
+        "available": 113591,
+        "missing_history": 122910,
+        "tied_history": 131
+      },
+      "title_status": {
+        "available": 113566,
+        "missing_history": 122240,
+        "null_history": 670,
+        "tied_history": 156
+      },
+      "training_comparisons": 38016
+    },
+    {
+      "anchor": "2018-10-04T00:00:00",
+      "catalog_size": 246330,
+      "comparisons_with_changed_feature_differences": 9494,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 5,
+      "comparisons_with_substituted_negative": 1365,
+      "comparisons_with_substituted_positive": 5504,
+      "comparisons_with_substituted_source": 8832,
+      "comparisons_with_substituted_text": 12305,
+      "confirmed_future_tag_overwrites": 6280,
+      "confirmed_future_title_overwrites": 1075,
+      "historical_link_count": 40759,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 137
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 166
+      },
+      "posts_with_substituted_text": 7042,
+      "queries": 273,
+      "substituted_tag_slots": 6294,
+      "substituted_title_slots": 1185,
+      "tags_status": {
+        "available": 118252,
+        "missing_history": 127941,
+        "tied_history": 137
+      },
+      "title_status": {
+        "available": 118223,
+        "missing_history": 127255,
+        "null_history": 686,
+        "tied_history": 166
+      },
+      "training_comparisons": 21568
+    },
+    {
+      "anchor": "2019-01-03T00:00:00",
+      "catalog_size": 255643,
+      "comparisons_with_changed_feature_differences": 5190,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 4,
+      "comparisons_with_substituted_negative": 1013,
+      "comparisons_with_substituted_positive": 4288,
+      "comparisons_with_substituted_source": 5376,
+      "comparisons_with_substituted_text": 8749,
+      "confirmed_future_tag_overwrites": 5483,
+      "confirmed_future_title_overwrites": 1038,
+      "historical_link_count": 42645,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 139
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 169
+      },
+      "posts_with_substituted_text": 6242,
+      "queries": 248,
+      "substituted_tag_slots": 5499,
+      "substituted_title_slots": 1146,
+      "tags_status": {
+        "available": 122924,
+        "missing_history": 132580,
+        "tied_history": 139
+      },
+      "title_status": {
+        "available": 122894,
+        "missing_history": 131866,
+        "null_history": 714,
+        "tied_history": 169
+      },
+      "training_comparisons": 19776
+    },
+    {
+      "anchor": "2019-04-04T00:00:00",
+      "catalog_size": 266331,
+      "comparisons_with_changed_feature_differences": 5748,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 2,
+      "comparisons_with_substituted_negative": 1179,
+      "comparisons_with_substituted_positive": 4352,
+      "comparisons_with_substituted_source": 6336,
+      "comparisons_with_substituted_text": 9153,
+      "confirmed_future_tag_overwrites": 5397,
+      "confirmed_future_title_overwrites": 1007,
+      "historical_link_count": 44849,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 149
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 175
+      },
+      "posts_with_substituted_text": 6142,
+      "queries": 296,
+      "substituted_tag_slots": 5406,
+      "substituted_title_slots": 1112,
+      "tags_status": {
+        "available": 128414,
+        "missing_history": 137768,
+        "tied_history": 149
+      },
+      "title_status": {
+        "available": 128388,
+        "missing_history": 137034,
+        "null_history": 734,
+        "tied_history": 175
+      },
+      "training_comparisons": 23296
+    },
+    {
+      "anchor": "2019-07-04T00:00:00",
+      "catalog_size": 276154,
+      "comparisons_with_changed_feature_differences": 6750,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 2,
+      "comparisons_with_substituted_negative": 1116,
+      "comparisons_with_substituted_positive": 4800,
+      "comparisons_with_substituted_source": 7040,
+      "comparisons_with_substituted_text": 10363,
+      "confirmed_future_tag_overwrites": 5285,
+      "confirmed_future_title_overwrites": 988,
+      "historical_link_count": 47178,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 161
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 183
+      },
+      "posts_with_substituted_text": 6017,
+      "queries": 270,
+      "substituted_tag_slots": 5292,
+      "substituted_title_slots": 1093,
+      "tags_status": {
+        "available": 133368,
+        "missing_history": 142625,
+        "tied_history": 161
+      },
+      "title_status": {
+        "available": 133346,
+        "missing_history": 141875,
+        "null_history": 750,
+        "tied_history": 183
+      },
+      "training_comparisons": 22912
+    },
+    {
+      "anchor": "2019-10-03T00:00:00",
+      "catalog_size": 285105,
+      "comparisons_with_changed_feature_differences": 3990,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 4,
+      "comparisons_with_substituted_negative": 742,
+      "comparisons_with_substituted_positive": 3392,
+      "comparisons_with_substituted_source": 3776,
+      "comparisons_with_substituted_text": 6499,
+      "confirmed_future_tag_overwrites": 4947,
+      "confirmed_future_title_overwrites": 919,
+      "historical_link_count": 49276,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 166
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 192
+      },
+      "posts_with_substituted_text": 5644,
+      "queries": 212,
+      "substituted_tag_slots": 4953,
+      "substituted_title_slots": 1021,
+      "tags_status": {
+        "available": 137888,
+        "missing_history": 147051,
+        "tied_history": 166
+      },
+      "title_status": {
+        "available": 137862,
+        "missing_history": 146293,
+        "null_history": 758,
+        "tied_history": 192
+      },
+      "training_comparisons": 16576
+    },
+    {
+      "anchor": "2020-01-02T00:00:00",
+      "catalog_size": 294102,
+      "comparisons_with_changed_feature_differences": 4982,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 70,
+      "comparisons_with_substituted_negative": 783,
+      "comparisons_with_substituted_positive": 3008,
+      "comparisons_with_substituted_source": 4992,
+      "comparisons_with_substituted_text": 7426,
+      "confirmed_future_tag_overwrites": 4895,
+      "confirmed_future_title_overwrites": 885,
+      "historical_link_count": 51102,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 171
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 196
+      },
+      "posts_with_substituted_text": 5567,
+      "queries": 217,
+      "substituted_tag_slots": 4900,
+      "substituted_title_slots": 985,
+      "tags_status": {
+        "available": 142546,
+        "missing_history": 151385,
+        "tied_history": 171
+      },
+      "title_status": {
+        "available": 142521,
+        "missing_history": 150611,
+        "null_history": 774,
+        "tied_history": 196
+      },
+      "training_comparisons": 17984
+    },
+    {
+      "anchor": "2020-04-02T00:00:00",
+      "catalog_size": 303565,
+      "comparisons_with_changed_feature_differences": 2883,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 133,
+      "comparisons_with_substituted_negative": 692,
+      "comparisons_with_substituted_positive": 2176,
+      "comparisons_with_substituted_source": 2752,
+      "comparisons_with_substituted_text": 4550,
+      "confirmed_future_tag_overwrites": 4691,
+      "confirmed_future_title_overwrites": 877,
+      "historical_link_count": 53175,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 174
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 198
+      },
+      "posts_with_substituted_text": 5369,
+      "queries": 224,
+      "substituted_tag_slots": 4697,
+      "substituted_title_slots": 976,
+      "tags_status": {
+        "available": 147601,
+        "missing_history": 155790,
+        "tied_history": 174
+      },
+      "title_status": {
+        "available": 147577,
+        "missing_history": 155012,
+        "null_history": 778,
+        "tied_history": 198
+      },
+      "training_comparisons": 17728
+    },
+    {
+      "anchor": "2020-07-02T00:00:00",
+      "catalog_size": 315146,
+      "comparisons_with_changed_feature_differences": 4426,
+      "comparisons_with_changed_feature_differences_from_snapshot_masking": 5,
+      "comparisons_with_substituted_negative": 769,
+      "comparisons_with_substituted_positive": 2624,
+      "comparisons_with_substituted_source": 4992,
+      "comparisons_with_substituted_text": 7165,
+      "confirmed_future_tag_overwrites": 4719,
+      "confirmed_future_title_overwrites": 879,
+      "historical_link_count": 55600,
+      "masked_snapshot_tags_by_status": {
+        "tied_history": 178
+      },
+      "masked_snapshot_titles_by_status": {
+        "tied_history": 202
+      },
+      "posts_with_substituted_text": 5397,
+      "queries": 223,
+      "substituted_tag_slots": 4725,
+      "substituted_title_slots": 978,
+      "tags_status": {
+        "available": 153677,
+        "missing_history": 161291,
+        "tied_history": 178
+      },
+      "title_status": {
+        "available": 153653,
+        "missing_history": 160411,
+        "null_history": 880,
+        "tied_history": 202
+      },
+      "training_comparisons": 19136
+    }
+  ],
+  "training_query_and_negative_ids_sha256": "7662922e66911863e198e2ec82b9d820272042f7df8dc82d75848220b1a1bb69",
+  "training_script_sha256": "fe26c2bfd1c98390de45d51edde00677f17573f1ed1beb08cbd68b11cf4a89aa"
+}

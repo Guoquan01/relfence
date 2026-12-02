@@ -37,6 +37,10 @@ All 314 captured walks passed the directed-path gate. Adding one controlled walk
 
 The final post-votes experiments provide the selected weights, paired prediction arrays and independent metric verification. [Research results](./REPORT.md) · [Frozen checkpoint and event-swap evidence](./benchmarks/rel_stack_post_votes/final)
 
+## Related-post ranking
+
+On the official `rel-stack/post-post-related` test split, 258 queries were scored against the full 333,893-post catalog. With historical inputs, rebuilding the training features raised MAP@100 by 0.004139 relative to keeping snapshot-trained weights. The end-to-end historical pipeline scored 0.061384 versus 0.068992 for the unmasked snapshot pipeline. The paired interval for this end-to-end difference spans zero. [Paired intervals and controls](./REPORT.md#does-historical-retraining-change-a-held-out-ranking) · [Reproduction](./benchmarks/rel_stack_post_related/README.md)
+
 ## Queued audits
 
 | Scope | Targets | Status |
