@@ -1,4 +1,6 @@
-# A 2010 question carried a 2022 title into a 2020 prediction
+# When a future edit enters a relational prediction
+
+Two experiments on the pinned RelBench Stack Exchange archive trace the same failure from stored text to model behavior. A frozen GraphSAGE model shows how an edit reaches the inputs to neighboring predictions. A second task measures what happens when training examples are also rebuilt at their historical dates. [Regression input audit](#what-changed-when-we-restored-historical-features) · [Held-out ranking experiment](#does-historical-retraining-change-a-held-out-ranking)
 
 In RelBench’s `rel-stack/post-votes` regression task, a creation-time filter admits question **974** correctly. A validation prediction on October 1, 2020 should see its title *Questions about KL divergence?* The pinned RelBench snapshot instead contains *How to interpret KL divergence quantitatively?*, from revision **1333256** on April 29, 2022. Re-encoding that title reproduces the locally materialized GraphSAGE title vector. Re-encoding the title available at prediction time changes a coordinate by **0.594**. [Source revisions](./benchmarks/rel_stack_post_votes/post_snapshot_exposure.json) · [Tensor check](./benchmarks/rel_stack_post_votes/title_features.json)
 
@@ -9,6 +11,35 @@ flowchart LR
   C --> D["2022 · title edited<br/>revision 1333256"]
   D --> E["Pinned posts.Title → GloVe<br/>cached 2020 validation feature"]
 ```
+
+## Does historical retraining change a held-out ranking?
+
+In `rel-stack/post-post-related`, a source post is given and the model ranks existing posts by whether users will link to them in the next 91 days. This changes the prediction target, model family and endpoint from the GraphSAGE vote-count experiment. We chose this task because Title and Tags can be reconstructed at **both** ends of a recommendation. A future edit can affect a query, a candidate, or both. [Protocol recorded before scoring](https://github.com/Guoquan01/relfence/commit/8294b21e972ea54dfef51f82a853ad4cc56b226c) · [Official task and data replay](./benchmarks/rel_stack_post_related/README.md)
+
+**Repairing a fitted model's inputs and retraining on those inputs gave different answers.** On the 258 held-out test queries, switching just the inference inputs from matched snapshot to historical reduced observed MAP@100 from **0.069023 to 0.057245**. Holding those historical inputs fixed and refitting the weights on historical training examples recovered **0.004139** MAP (paired 95% interval **+0.001036 to +0.007481**). The resulting historical pipeline scored **0.061384**. Its difference from the literal, unmasked snapshot pipeline was **−0.007609**, with an interval spanning zero. On validation the historical pipeline scored higher than the snapshot pipeline. These are different anchors and different sets of queries.
+
+| Training / scoring inputs | Validation MAP@100 | Test MAP@100 |
+| --- | ---: | ---: |
+| Matched snapshot / matched snapshot | 0.066281 | 0.069023 |
+| Matched snapshot / historical | 0.064908 | 0.057245 |
+| Historical / matched snapshot | 0.074182 | 0.076530 |
+| Historical / historical | 0.068524 | 0.061384 |
+| Unmasked snapshot / unmasked snapshot | 0.066275 | 0.068992 |
+| Historical popularity | 0.011437 | 0.006064 |
+
+| Paired test contrast | MAP@100 difference | 95% interval | Improved / tied / worsened |
+| --- | ---: | ---: | ---: |
+| Historical pipeline minus matched snapshot pipeline | -0.007639 | [-0.021611, +0.005007] | 48 / 160 / 50 |
+| Retraining at fixed historical inputs | +0.004139 | [+0.001036, +0.007481] | 55 / 183 / 20 |
+| Input repair at fixed snapshot weights | -0.011778 | [-0.025562, +0.000092] | 15 / 188 / 55 |
+| Retraining at fixed snapshot inputs | +0.007507 | [+0.002582, +0.013623] | 59 / 172 / 27 |
+| Historical pipeline minus unmasked snapshot pipeline | -0.007609 | [-0.021591, +0.005021] | 48 / 160 / 50 |
+
+All three fits started from zero weights. The shared negative sampler used seed 42. The three fits used identical training queries, negatives and regularization across 40 official training dates: **5,855 queries, 7,162 positive links, 458,368 pairwise comparisons**. Rebuilding titles and tags changed the actual feature differences in **168,211** comparisons. The historical fit assigned more weight to title-unigram similarity (3.99 → 4.46) and less to tag similarity (5.52 → 4.99) than the matched snapshot fit. The historical fit scored highest when supplied with archived snapshot inputs. Those inputs can contain later edits, so this crossing serves only as a diagnostic. The matched snapshot masks unavailable historical fields in both arms. The additional unmasked fit uses the original archived strings, including those with ambiguous history. [Training code](./benchmarks/rel_stack_post_related/train.py) · [Coefficients and per-date coverage](./benchmarks/rel_stack_post_related/receipt.json)
+
+Validation ranked **324,981** eligible posts for each of **226** queries. Test ranked **333,893** posts for each of **258** queries with **359** positive links. At the January 1, 2021 test anchor, reconstructing available versions changed 871 titles and 3,961 tag fields in the catalog. Of these, 771 titles and 3,955 tag fields matched confirmed later edits or rollbacks. Post **55328** links to **202036** on January 29. Its archived title comes from a July 26 revision, months after the link. This source witness is independent of ranking success: the target stayed outside the top 100 in all six conditions. [Replay this example in DuckDB](./benchmarks/rel_stack_post_related/case.sql) · [Per-query destinations and relevance sets](./benchmarks/rel_stack_post_related/results.npz)
+
+Intervals use 10,000 paired resamples of source-post queries with the trained models fixed. A tie means identical query average precision; recommended lists may still differ. The official evaluation includes only source posts with a future link, and some source posts or links recur across time. The results apply to this temporal ranking task, one seed, and its archive of surviving posts. The previous GraphSAGE experiment measures an inference-only repair on a regression task. Neither experiment alone estimates effects across databases. [Independent score and catalog check](./benchmarks/rel_stack_post_related/verify.py)
 
 ## What a creation-time scan misses
 
@@ -179,4 +210,4 @@ Values are exact means over the evaluated rows. The percentile intervals resampl
 
 Install `duckdb==1.5.6` and run `python benchmarks/replay_findings.py`. It downloads missing pinned Parquet files, checks their SHA-256 digests, and executes the split-overlap control, title-version query and genuine vote/comment joins. With local inputs the replay took about six seconds on the development machine. A cold replay downloads about 1.15 GB. To reproduce the full 4,879-question count, run `python benchmarks/rel_stack_post_votes/measure_post_snapshots.py --source-dir data/rel-stack --out exposure.json` on the same files. Tensor checks require the pinned graph environment and local feature cache. [Replay script](./benchmarks/replay_findings.py) · [Graph environment](./benchmarks/rel_stack_post_votes/README.md)
 
-Prior work already establishes point-in-time retrieval, leakage audits, provenance and corrected RelBench splits. The evidence here connects a specific source revision to its encoded feature and separates row-level detection, prediction-level attribution, and measured model response. Evidence is scoped to one pinned dataset, task and implementation. [Comparison with prior work](./benchmarks/rel_stack_post_votes/related_work.md)
+Prior work already establishes point-in-time retrieval, leakage audits, provenance and corrected RelBench splits. The evidence here connects a specific source revision to its encoded feature and separates row-level detection, prediction-level attribution, and measured model response. The public measurements cover two tasks and two model families on one pinned database. [Comparison with prior work](./benchmarks/rel_stack_post_votes/related_work.md)

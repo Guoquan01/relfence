@@ -2,6 +2,8 @@
 
 **A 2022 title reached a 2020 prediction.** On 156,230 RelBench validation questions, a seed-only check finds 4,879 with an overwritten title or tag. Tracing sampled neighbors raises that count to 33,445. Restoring historical encodings changes 103 clamped GraphSAGE predictions. The largest shift is 0.246 votes, while the interval for the overall MAE change spans zero. [Read the research report](./REPORT.md) · [Replay the evidence](#verify-the-research-result)
 
+**Historical retraining on a second task.** We ranked related posts for 258 held-out queries. At fixed historical inputs, retraining recovered 0.004139 MAP@100. The full historical pipeline scored 0.061384, versus 0.068992 with the raw snapshot; the paired interval for that difference spans zero. [Results, baseline and all four paired conditions](./REPORT.md#does-historical-retraining-change-a-held-out-ranking)
+
 [![DuckDB oracle](https://github.com/Guoquan01/relfence/actions/workflows/core.yml/badge.svg?branch=main)](https://github.com/Guoquan01/relfence/actions/workflows/core.yml) [![Cross-engine Cypher audit](https://github.com/Guoquan01/relfence/actions/workflows/cypher.yml/badge.svg?branch=main)](https://github.com/Guoquan01/relfence/actions/workflows/cypher.yml)
 
 RelFence checks whether the records used to make a prediction were available at the time. On a leak it returns the offending row, the foreign-key path that brought it into the input, and SQL that reproduces the result from the raw tables.
