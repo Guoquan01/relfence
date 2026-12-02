@@ -35,15 +35,17 @@ For question 24 at October 1, 2020, the two-layer model received 242 nodes and 3
 
 All 314 captured walks passed the directed-path gate. Adding one controlled walk through a synthetic future comment to the same historical user produced one L2 finding. Both the row scan and the gate found the comment. The gate also identified the prediction, the intermediate row and the terminal user in independently replayable SQL. [Paired results and reproduction](./benchmarks/rel_stack_post_votes/README.md#audit-the-capture-with-relfence) · [Gate report](./benchmarks/rel_stack_post_votes/gate-report.json)
 
+The final post-votes experiments provide the selected weights, paired prediction arrays and independent metric verification. [Research results](./REPORT.md) · [Frozen checkpoint and event-swap evidence](./benchmarks/rel_stack_post_votes/final)
+
 ## Queued audits
 
 | Scope | Targets | Status |
 | --- | ---: | --- |
-| Original RelBench v1 | 30 tasks across 7 databases | `user-ignore` split replayed. `post-votes` validation labels and one sampled input verified. |
+| Original RelBench v1 | 30 tasks across 7 databases | `user-ignore` split replayed. `post-votes` validation labels, feature versions and frozen-model comparisons verified. |
 | Selected RelBench v2 additions | 4 tasks across 4 databases | Queued |
 | Public code | 1 official RelBench baseline repository and 4 external repositories | Queued |
 | arXiv paper and code discovery | 1 weekly scan | Proposed |
 
-The queue records public target IDs and source revisions. VM dispatch, independent replay of third-party findings, and paired model scores are pending. [Machine-readable queue](./targets/audit_queue.yaml) · [Workstreams](./WORKSTREAMS.md)
+The queue lists additional public targets and source revisions for future audits. [Machine-readable queue](./targets/audit_queue.yaml)
 
 Every public `FAIL_LEAKAGE` entry requires a full source commit SHA, a manifest SHA-256 with pinned inputs, and a self-contained `repro_duckdb_sql` with the working directory and replay instructions. Replay must succeed from a clean checkout before the team prepares an upstream issue or pull request. Publish paired scores only after both runs use the same data revision, split, seed, model, and training settings.

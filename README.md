@@ -1,6 +1,6 @@
 # RelFence
 
-**Research result.** A question created in 2010 carried a 2022 title into a 2020 validation feature. An audit of 156,230 RelBench questions connects recorded revisions to the actual GraphSAGE feature cache. [Read the one-page report and replay the evidence](./REPORT.md)
+**A 2022 title reached a 2020 prediction.** On 156,230 RelBench validation questions, a seed-only check finds 4,879 with an overwritten title or tag. Tracing sampled neighbors raises that count to 33,445. Restoring historical encodings changes 103 clamped GraphSAGE predictions. The largest shift is 0.246 votes, while the interval for the overall MAE change spans zero. [Read the research report](./REPORT.md) · [Replay the evidence](#verify-the-research-result)
 
 [![DuckDB oracle](https://github.com/Guoquan01/relfence/actions/workflows/core.yml/badge.svg?branch=main)](https://github.com/Guoquan01/relfence/actions/workflows/core.yml) [![Cross-engine Cypher audit](https://github.com/Guoquan01/relfence/actions/workflows/cypher.yml/badge.svg?branch=main)](https://github.com/Guoquan01/relfence/actions/workflows/cypher.yml)
 
@@ -8,7 +8,19 @@ RelFence checks whether the records used to make a prediction were available at 
 
 **One vote demonstrates the bug.** On June 1, user `u001` already owned post `p001`. Vote `v002` arrived on June 2. A graph query that filters the post date but skips the vote date lets that vote into the June 1 prediction. DuckDB joins the original rows and reports a difference of exactly **86,400 seconds**. [Read the witness](./examples/seed/l2.witness.json) · [Read the Cypher query](./examples/cypher/query.cypher)
 
-## Reproduce it
+## Verify the research result
+
+From a checkout, verify the published paired predictions and rebuild the historical-feature repair table. This reads the committed arrays and needs no model training or data download.
+
+```sh
+python -m pip install duckdb==1.5.6 numpy
+python benchmarks/rel_stack_post_votes/verify_version_repair.py --rows-only --markdown \
+  --receipt benchmarks/rel_stack_post_votes/final/version_repair.json.gz
+```
+
+To reconstruct the original title and a genuine vote/comment path from the pinned public Parquet, run `python benchmarks/replay_findings.py`. A cold source replay downloads about 1.15 GB. The full model replay uses the distributed epoch-10 weights. [Source and model replay instructions](./benchmarks/rel_stack_post_votes/README.md#replay-the-historical-title-and-tags-repair) · [Frozen checkpoint](./benchmarks/rel_stack_post_votes/final/best-validation.pt)
+
+## Reproduce the two-hop CI check
 
 The [demo pull request](https://github.com/Guoquan01/relfence/pull/1/files) removes the vote cutoff from the query. The CLI verdict, exact SQL and witness JSON are visible without signing in. [Read the bot's evidence](https://github.com/Guoquan01/relfence/pull/1#issuecomment-7030535539)
 
@@ -53,8 +65,4 @@ The seed contains 200 synthetic rows in four inspectable CSVs. Its DuckDB checke
 
 The oracle reads pinned CSV and Parquet tables directly in DuckDB and audits inputs sharing a foreign-key path in one batch. On versioned tables it checks the row version the extractor actually used. Reading a version that starts at or after the prediction cutoff yields an L4 witness. Missing or ambiguous version lineage yields exit 2. A regression test exercises 10,000 two-hop inputs and replays the resulting SQL. [Input contract](./SPEC.md) · [Batch and version tests](./tests/test_parquet_batch.py)
 
-The public audit queue lists benchmark tasks and upstream implementations for future runs. The scoreboard distinguishes a replayed synthetic witness, a historical result reported by its authors, and targets awaiting an audit. [Scoreboard](./SCOREBOARD.md) · [Machine-readable queue](./targets/audit_queue.yaml) · [Audit workstreams](./WORKSTREAMS.md)
-
-The RelArena-α authors report that affected methods scored two to six ROC-AUC points lower after a label fix on `rel-event/user-ignore`. Their result comes from reevaluating the benchmark. The RelFence demo above uses synthetic votes. [RelArena-α §1.2](https://arxiv.org/html/2608.16319v3#S1.SS2) · [Upstream RelBench fix](https://github.com/stanford-star/relbench/pull/357)
-
-Follow the [million-edge benchmark](https://github.com/Guoquan01/relfence/issues/2), [pipeline instrumentation](https://github.com/Guoquan01/relfence/issues/3), [blind and paired evaluations](https://github.com/Guoquan01/relfence/issues/4), and [clean-checkout verification](https://github.com/Guoquan01/relfence/issues/5).
+The [research report](./REPORT.md) covers the measured public benchmark. The [scoreboard](./SCOREBOARD.md) records the synthetic controls, scale benchmark and remaining audit queue.

@@ -14,6 +14,8 @@ RelFence verifies whether a supplied prediction input and its directed primary-k
 
 ## Mutable post fields
 
+The original RelBench authors explicitly described this failure mode. They removed the Stack Exchange answered-status column because later updates could expose information after a row's recorded timestamp, and identified detection of other overwritten cells as an open problem. Here the retained Title and Tags fields permit a direct test: reconstruct their recorded histories, check the exact vectors supplied to a frozen model, and measure what changes when historical values are restored on the same sampled graphs. [RelBench supplementary material, §H, “Data Processing,” PDF page 19](https://proceedings.neurips.cc/paper_files/paper/2024/file/25cd345233c65fac1fec0ce61d0f7836-Supplemental-Datasets_and_Benchmarks_Track.pdf#page=19)
+
 Baltes et al. (MSR 2018) reconstruct Stack Overflow post bodies from their initial, edit, and rollback histories. RelBench's Stack Exchange import removes several mutable snapshot columns, including scores and edit timestamps. The local title check uses title-specific history records and connects their values to the pinned feature cache. For 836 validation questions with an unambiguous title on each side of the cutoff, the stored title matches the latest recorded future version and differs from the latest recorded title at the cutoff. The cached vector differs from the as-of encoding by more than `1e-5` for 429 of those questions. This is evidence of mutable-feature exposure in the audited GraphSAGE feature cache. The count applies to the qualifying revision pairs and the pinned GloVe encoder. [SOTorrent §3](https://ctreude.ca/wp-content/uploads/2018/03/msr18.pdf#page=2) · [Stack Exchange revision types](https://meta.stackexchange.com/questions/2677/database-schema-documentation-for-the-public-data-dump-and-sede) · [RelBench import](https://github.com/stanford-star/relbench/blob/main/provenance/stack.py) · [Title replay](./title_versions.sql) · [Feature receipt](./title_features.json)
 
 ### Frozen title forward
@@ -25,12 +27,14 @@ Use the pinned graph runtime and source downloads in the [benchmark README](./RE
 ```sh
 python benchmarks/rel_stack_post_votes/evaluate_title_witness.py \
   --source-dir ./data/rel-stack --examples-dir ./relbench-examples \
-  --glove-dir ./glove --cache-dir ./post-votes-feature-cache \
+  --glove-dir ./glove --cache-dir ./post-votes-replay-cache \
   --training-receipt ./post-votes-epoch1/receipt.json \
   --checkpoint ./post-votes-epoch1/best-validation.pt \
   --out ./title-witness.json
 ```
 
 ## Topology control
+
+Nguyen et al. evaluate lagged labels as features for relational models. We fit a binned historical-vote median and score a previous-count persistence rule directly on the pinned split, using only the 91 complete archive days before each anchor. These are contextual baselines for the fixed-model repair. [Nguyen et al., Appendix E.4](https://arxiv.org/html/2610.20534) · [Baseline definitions and scores](./history_baseline.json)
 
 For question 24, the captured constant-feature batch excludes the future label-generating vote. A timestamp scan detects the same injected future comment as the gate. The gate also verifies how the comment connects the same prediction and terminal user and produces SQL that returns the offending row. This case establishes path verification on one sampled topology and one injected path. Its verdict covers the exported paths. [Batch verification](./batch_verification.json) · [Paired gate report](./gate-report.json) · [Temporal boundary measurements](./temporal_boundary.md)

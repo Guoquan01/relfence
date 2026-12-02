@@ -1,0 +1,389 @@
+{
+  "dataset_revision": "21d7284df2a9621c71f21bc4a1a30b7e8effb8dd",
+  "sources": {
+    "db/posts.parquet": "a49e3c5e55e45212230c6ad290bb352930e9a4dc4a3a9882b36121a0566fbd3b",
+    "tasks/post-votes/train.parquet": "eebf689a262aa8237656c0b31d27ebf992c691a1060a02dafe6b238fa3f96009",
+    "tasks/post-votes/val.parquet": "fab4bc3278a789744bf8f8d5a85d93afad755882d4e719fe78ccd415068fff90",
+    "db/postHistory.parquet": "ceb2680328d30b2e5ce57572dcc659446556450481fadab4e6384a35979ec8ec"
+  },
+  "train_unique_posts": 151173,
+  "train_unique_posts_with_overwrite": 19951,
+  "anchors": [
+    {
+      "split": "train",
+      "anchor": "2009-04-16T00:00:00",
+      "predictions": 1,
+      "titles": 1,
+      "tags": 1,
+      "any_confirmed_overwrite": 1
+    },
+    {
+      "split": "train",
+      "anchor": "2009-07-16T00:00:00",
+      "predictions": 1,
+      "titles": 1,
+      "tags": 1,
+      "any_confirmed_overwrite": 1
+    },
+    {
+      "split": "train",
+      "anchor": "2009-10-15T00:00:00",
+      "predictions": 1,
+      "titles": 1,
+      "tags": 1,
+      "any_confirmed_overwrite": 1
+    },
+    {
+      "split": "train",
+      "anchor": "2010-01-14T00:00:00",
+      "predictions": 1,
+      "titles": 1,
+      "tags": 1,
+      "any_confirmed_overwrite": 1
+    },
+    {
+      "split": "train",
+      "anchor": "2010-04-15T00:00:00",
+      "predictions": 1,
+      "titles": 1,
+      "tags": 1,
+      "any_confirmed_overwrite": 1
+    },
+    {
+      "split": "train",
+      "anchor": "2010-07-15T00:00:00",
+      "predictions": 2,
+      "titles": 1,
+      "tags": 1,
+      "any_confirmed_overwrite": 1
+    },
+    {
+      "split": "train",
+      "anchor": "2010-10-14T00:00:00",
+      "predictions": 753,
+      "titles": 116,
+      "tags": 285,
+      "any_confirmed_overwrite": 330
+    },
+    {
+      "split": "train",
+      "anchor": "2011-01-13T00:00:00",
+      "predictions": 1407,
+      "titles": 175,
+      "tags": 411,
+      "any_confirmed_overwrite": 476
+    },
+    {
+      "split": "train",
+      "anchor": "2011-04-14T00:00:00",
+      "predictions": 2357,
+      "titles": 236,
+      "tags": 571,
+      "any_confirmed_overwrite": 663
+    },
+    {
+      "split": "train",
+      "anchor": "2011-07-14T00:00:00",
+      "predictions": 3526,
+      "titles": 267,
+      "tags": 763,
+      "any_confirmed_overwrite": 878
+    },
+    {
+      "split": "train",
+      "anchor": "2011-10-13T00:00:00",
+      "predictions": 4831,
+      "titles": 289,
+      "tags": 952,
+      "any_confirmed_overwrite": 1073
+    },
+    {
+      "split": "train",
+      "anchor": "2012-01-12T00:00:00",
+      "predictions": 6195,
+      "titles": 330,
+      "tags": 1173,
+      "any_confirmed_overwrite": 1312
+    },
+    {
+      "split": "train",
+      "anchor": "2012-04-12T00:00:00",
+      "predictions": 8037,
+      "titles": 414,
+      "tags": 1495,
+      "any_confirmed_overwrite": 1668
+    },
+    {
+      "split": "train",
+      "anchor": "2012-07-12T00:00:00",
+      "predictions": 9967,
+      "titles": 467,
+      "tags": 1801,
+      "any_confirmed_overwrite": 2006
+    },
+    {
+      "split": "train",
+      "anchor": "2012-10-11T00:00:00",
+      "predictions": 12032,
+      "titles": 506,
+      "tags": 2066,
+      "any_confirmed_overwrite": 2281
+    },
+    {
+      "split": "train",
+      "anchor": "2013-01-10T00:00:00",
+      "predictions": 14303,
+      "titles": 609,
+      "tags": 2456,
+      "any_confirmed_overwrite": 2720
+    },
+    {
+      "split": "train",
+      "anchor": "2013-04-11T00:00:00",
+      "predictions": 16942,
+      "titles": 771,
+      "tags": 2915,
+      "any_confirmed_overwrite": 3263
+    },
+    {
+      "split": "train",
+      "anchor": "2013-07-11T00:00:00",
+      "predictions": 19903,
+      "titles": 796,
+      "tags": 3373,
+      "any_confirmed_overwrite": 3711
+    },
+    {
+      "split": "train",
+      "anchor": "2013-10-10T00:00:00",
+      "predictions": 22936,
+      "titles": 736,
+      "tags": 3671,
+      "any_confirmed_overwrite": 3959
+    },
+    {
+      "split": "train",
+      "anchor": "2014-01-09T00:00:00",
+      "predictions": 25836,
+      "titles": 826,
+      "tags": 4115,
+      "any_confirmed_overwrite": 4435
+    },
+    {
+      "split": "train",
+      "anchor": "2014-04-10T00:00:00",
+      "predictions": 29757,
+      "titles": 933,
+      "tags": 4638,
+      "any_confirmed_overwrite": 5003
+    },
+    {
+      "split": "train",
+      "anchor": "2014-07-10T00:00:00",
+      "predictions": 33791,
+      "titles": 1050,
+      "tags": 5101,
+      "any_confirmed_overwrite": 5531
+    },
+    {
+      "split": "train",
+      "anchor": "2014-10-09T00:00:00",
+      "predictions": 37578,
+      "titles": 1157,
+      "tags": 5541,
+      "any_confirmed_overwrite": 6026
+    },
+    {
+      "split": "train",
+      "anchor": "2015-01-08T00:00:00",
+      "predictions": 41503,
+      "titles": 1177,
+      "tags": 5977,
+      "any_confirmed_overwrite": 6465
+    },
+    {
+      "split": "train",
+      "anchor": "2015-04-09T00:00:00",
+      "predictions": 45965,
+      "titles": 1175,
+      "tags": 6476,
+      "any_confirmed_overwrite": 6964
+    },
+    {
+      "split": "train",
+      "anchor": "2015-07-09T00:00:00",
+      "predictions": 50787,
+      "titles": 1247,
+      "tags": 6840,
+      "any_confirmed_overwrite": 7371
+    },
+    {
+      "split": "train",
+      "anchor": "2015-10-08T00:00:00",
+      "predictions": 55337,
+      "titles": 1286,
+      "tags": 7316,
+      "any_confirmed_overwrite": 7859
+    },
+    {
+      "split": "train",
+      "anchor": "2016-01-07T00:00:00",
+      "predictions": 59861,
+      "titles": 1292,
+      "tags": 7697,
+      "any_confirmed_overwrite": 8265
+    },
+    {
+      "split": "train",
+      "anchor": "2016-04-07T00:00:00",
+      "predictions": 64756,
+      "titles": 1367,
+      "tags": 8270,
+      "any_confirmed_overwrite": 8867
+    },
+    {
+      "split": "train",
+      "anchor": "2016-07-07T00:00:00",
+      "predictions": 69681,
+      "titles": 1356,
+      "tags": 8667,
+      "any_confirmed_overwrite": 9264
+    },
+    {
+      "split": "train",
+      "anchor": "2016-10-06T00:00:00",
+      "predictions": 74726,
+      "titles": 1352,
+      "tags": 8823,
+      "any_confirmed_overwrite": 9465
+    },
+    {
+      "split": "train",
+      "anchor": "2017-01-05T00:00:00",
+      "predictions": 80289,
+      "titles": 1352,
+      "tags": 9223,
+      "any_confirmed_overwrite": 9876
+    },
+    {
+      "split": "train",
+      "anchor": "2017-04-06T00:00:00",
+      "predictions": 86313,
+      "titles": 1270,
+      "tags": 8844,
+      "any_confirmed_overwrite": 9489
+    },
+    {
+      "split": "train",
+      "anchor": "2017-07-06T00:00:00",
+      "predictions": 91740,
+      "titles": 1271,
+      "tags": 8187,
+      "any_confirmed_overwrite": 8870
+    },
+    {
+      "split": "train",
+      "anchor": "2017-10-05T00:00:00",
+      "predictions": 96577,
+      "titles": 1227,
+      "tags": 7829,
+      "any_confirmed_overwrite": 8492
+    },
+    {
+      "split": "train",
+      "anchor": "2018-01-04T00:00:00",
+      "predictions": 101331,
+      "titles": 1179,
+      "tags": 7057,
+      "any_confirmed_overwrite": 7718
+    },
+    {
+      "split": "train",
+      "anchor": "2018-04-05T00:00:00",
+      "predictions": 106389,
+      "titles": 1153,
+      "tags": 6865,
+      "any_confirmed_overwrite": 7517
+    },
+    {
+      "split": "train",
+      "anchor": "2018-07-05T00:00:00",
+      "predictions": 111699,
+      "titles": 1152,
+      "tags": 6787,
+      "any_confirmed_overwrite": 7451
+    },
+    {
+      "split": "train",
+      "anchor": "2018-10-04T00:00:00",
+      "predictions": 116305,
+      "titles": 1059,
+      "tags": 6176,
+      "any_confirmed_overwrite": 6819
+    },
+    {
+      "split": "train",
+      "anchor": "2019-01-03T00:00:00",
+      "predictions": 120900,
+      "titles": 1023,
+      "tags": 5399,
+      "any_confirmed_overwrite": 6039
+    },
+    {
+      "split": "train",
+      "anchor": "2019-04-04T00:00:00",
+      "predictions": 126315,
+      "titles": 993,
+      "tags": 5312,
+      "any_confirmed_overwrite": 5940
+    },
+    {
+      "split": "train",
+      "anchor": "2019-07-04T00:00:00",
+      "predictions": 131172,
+      "titles": 976,
+      "tags": 5204,
+      "any_confirmed_overwrite": 5821
+    },
+    {
+      "split": "train",
+      "anchor": "2019-10-03T00:00:00",
+      "predictions": 135629,
+      "titles": 908,
+      "tags": 4867,
+      "any_confirmed_overwrite": 5451
+    },
+    {
+      "split": "train",
+      "anchor": "2020-01-02T00:00:00",
+      "predictions": 140251,
+      "titles": 875,
+      "tags": 4815,
+      "any_confirmed_overwrite": 5376
+    },
+    {
+      "split": "train",
+      "anchor": "2020-04-02T00:00:00",
+      "predictions": 145181,
+      "titles": 866,
+      "tags": 4608,
+      "any_confirmed_overwrite": 5175
+    },
+    {
+      "split": "train",
+      "anchor": "2020-07-02T00:00:00",
+      "predictions": 151173,
+      "titles": 865,
+      "tags": 4635,
+      "any_confirmed_overwrite": 5200
+    },
+    {
+      "split": "validation",
+      "anchor": "2020-10-01T00:00:00",
+      "predictions": 156230,
+      "titles": 836,
+      "tags": 4319,
+      "any_confirmed_overwrite": 4879
+    }
+  ]
+}
