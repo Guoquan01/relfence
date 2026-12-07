@@ -9,6 +9,7 @@ import pytest
 
 from relfence.cli import main
 from relfence.oracle import check
+from relfence.report_schema import REPORT_ADAPTER
 
 
 SEED = Path(__file__).resolve().parents[1] / "examples" / "seed"
@@ -63,6 +64,7 @@ def test_10000_two_hop_parquet_items(tmp_path, monkeypatch):
     first = check(path)
     elapsed = perf_counter() - start
     print(f"10,000 two-hop items audited in {elapsed:.3f}s")
+    REPORT_ADAPTER.validate_python(first)
     assert first["verdict"] == "FAIL_LEAKAGE"
     assert (first["input_count"], first["violation_count"]) == (10000, 1)
     assert first == check(path)
@@ -119,6 +121,7 @@ def test_version_actually_read(selected, start, end, cutoff, expected, tmp_path,
 
     status = main(["check", "--manifest", str(path), "--out", "report.json"])
     report = json.loads(Path("report.json").read_bytes())
+    REPORT_ADAPTER.validate_python(report)
     if expected != "L4":
         assert report["verdict"] == expected
         assert status == (0 if expected == "PASS" else 2)

@@ -5,6 +5,8 @@ from pathlib import Path
 import duckdb
 
 from .oracle import check
+from .report_schema import EXIT_CODES, REPORT_ADAPTER
+from .schema import Manifest
 
 
 def main(argv=None):
@@ -13,7 +15,13 @@ def main(argv=None):
     audit = subcommands.add_parser("check", help="audit a pinned relational input manifest")
     audit.add_argument("--manifest", type=Path, required=True)
     audit.add_argument("--out", type=Path, default=Path("witnesses.json"))
+    schema = subcommands.add_parser("schema", help="emit a JSON Schema")
+    schema.add_argument("--kind", choices=("manifest", "report"), required=True)
     args = parser.parse_args(argv)
+    if args.command == "schema":
+        contract = Manifest.model_json_schema() if args.kind == "manifest" else REPORT_ADAPTER.json_schema()
+        print(json.dumps(contract, indent=2, sort_keys=True))
+        return 0
     try:
         report = check(args.manifest)
     except (ValueError, KeyError, OSError, duckdb.DataError, duckdb.IOException,
@@ -24,12 +32,12 @@ def main(argv=None):
     if verdict == "FAIL_LEAKAGE":
         codes = ", ".join(witness["violation_code"] for witness in report["witnesses"])
         print(f"[{verdict}] {report['violation_count']} violation(s) ({codes}) | witness -> {args.out}")
-        return 1
+        return EXIT_CODES[verdict]
     if verdict == "INSUFFICIENT_EVIDENCE":
         print(f"[{verdict}] {report['reason']}")
-        return 2
+        return EXIT_CODES[verdict]
     print(f"[{verdict}] {report['input_count']} input(s) checked")
-    return 0
+    return EXIT_CODES[verdict]
 
 
 if __name__ == "__main__":

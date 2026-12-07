@@ -1,102 +1,36 @@
 # RelFence v0.1 — Specification & Input Contract
 
-**Status:** Executable alpha for local CSV and Parquet inputs.
+Executable alpha for pinned local CSV and Parquet inputs. The gate checks the source records and versions the extractor actually read, not the complete set that it could have read.
 
-**Purpose:** Open-source CI release gate for detecting temporal leakage in relational machine learning pipelines (graph subgraphs and in-context examples) with minimal runnable witnesses and fail-closed epistemic reporting.
+## Executable contracts
 
-Temporal leakage in multi-table relational benchmarks silently inflates reported performance—for example, [RelArena-α (§1.2)](https://arxiv.org/html/2608.16319#S1.SS2) reported that affected methods scored 2–6 ROC-AUC points lower on `rel-event/user-ignore` when reevaluated after a temporal-leakage fix. RelFence verifies record availability hop-by-hop, checks historical context-label maturity, and traces how offending rows entered model inputs before benchmark numbers are published.
+Generate the canonical JSON Schemas directly from the installed package:
 
-## 1. Three-Valued Verdict & CI Exit Codes
-
-RelFence never silently passes an audit when required provenance is absent. Every run terminates with one of three deterministic verdicts:
-
-| Verdict | Exit Code | Meaning |
-| :--- | :---: | :--- |
-| `PASS` | `0` | All audited inputs have complete timestamp and row-level lineage metadata, and zero temporal violations were found. |
-| `FAIL_LEAKAGE` | `1` | One or more temporal violations were proven. At least one minimal runnable witness is emitted. |
-| `INSUFFICIENT_EVIDENCE` | `2` | Required availability timestamps, label-window bounds, version history, or row-level lineage are missing or ambiguous. |
-
-Example CI invocation:
-
-```bash
-$ relfence check --manifest relfence.manifest.json --out witnesses.json
-[FAIL_LEAKAGE] 1 violation(s) (L2) | witness -> witnesses.json
-exit status 1
+```sh
+relfence schema --kind manifest
+relfence schema --kind report
 ```
 
-## 2. Frozen Input Contract
+Input row and lineage types are in [schema.py](./src/relfence/schema.py); output types and exit codes are in [report_schema.py](./src/relfence/report_schema.py). The [seed manifest](./examples/seed/clean.manifest.json), [input rows](./examples/seed/inputs/clean.jsonl), [lineage](./examples/seed/inputs/clean.lineage.jsonl) and [actual L2 report](./examples/seed/l2.witness.json) are executable examples, not hand-written copies of the schema.
 
-### Executable alpha profile
+## Domain semantics
 
-The alpha accepts pinned local CSV and Parquet tables with single-column keys. Each file in `model_inputs` can be JSONL or Parquet and is pinned with `sha256` or `lineage_map_sha256`. Resolve paths relative to the manifest. Each input carries a string prediction ID, item ID, entity ID, and the prediction cutoff. Each lineage record maps the same prediction and item IDs to an ordered list of table names and raw primary keys, starting at the prediction entity. [JSONL example](./examples/seed/clean.manifest.json) · [Parquet generator](./benchmarks/million_edges/run_benchmark.py)
+- `available_at_col` means when information became knowable, including ingestion delay. Availability must be before cutoff by default; explicit inclusive policy permits equality. Naive timestamps are UTC.
+- Supply each extracted item and its actual path from the prediction entity. Distinct paths need distinct item IDs, even when the same terminal row is read. If the explicit terminal fields are absent, the final primary key must equal the item ID. On an ambiguous foreign-key connection, identify the actual column and direction: forward follows the FK to the referenced primary key, reverse follows the primary key to the referencing FK.
+- Context labels are mature once the outcome window ends; equality with cutoff is allowed. Availability remains a separate check.
+- For mutable tables, identify the actual version selected if multiple versions exist for the key. The visible interval at cutoff is `valid_from < cutoff <= valid_to` (open end permitted). A future version is leakage; expired, overlapping, or unresolved versions mean insufficient evidence. Version start is exclusive even under inclusive record-availability policy.
+- Parquet identifiers and hop keys/selectors are strings; the path is a list of structs. Cutoff and optional version pointer accept timestamps, dates or timestamp strings. Files must be pinned and resolved relative to the manifest.
 
-Supply both `terminal_table` and `terminal_pk` to identify the final row independently of the item ID. Assign distinct item IDs to separate paths from the same prediction, including paths that reach the same terminal row. When the terminal fields are absent, the final primary key must equal `item_id`.
+## Verdict and replay
 
-On each hop after the root, the optional pair `fk_column` and `fk_direction` selects the declared foreign key connecting the previous and current rows. Use `forward` to traverse from the previous row's foreign key to the current row's primary key, and `reverse` to traverse from the previous row's primary key to the current row's foreign key. When the selector is absent, exactly one declared foreign key must connect the adjacent tables. The root omits both fields.
+The CLI exits 0 (`PASS`), 1 (`FAIL_LEAKAGE`) or 2 (`INSUFFICIENT_EVIDENCE`). Missing/ambiguous evidence dominates proven leakage; empty extraction is not a pass.
 
-For Parquet, store `prediction_id`, `item_id`, `entity_id`, and the optional terminal fields as strings. Store `join_path` as a list of structs with string `table` and `pk` fields and nullable string selector fields when supplied. The manifest's cutoff column and optional `valid_from` struct field accept timestamps, dates, or timestamp strings. Naive timestamps are interpreted as UTC.
+A leakage report contains one deterministic SQL witness per detected class: L1 direct availability, L2 multi-hop availability, L3 immature context label, L4 future selected version. For L3/L4, `delta_seconds` is measured to label maturity/version start respectively, not row availability. Replay the SQL from the directory containing the manifest.
 
-The caller supplies the prediction cutoff and the extraction. The checker verifies paths in batches against the pinned rows. Inputs omitted from both the extraction and its lineage are outside the audit. An empty extraction or an unresolved path returns exit 2.
+## Proof limits
 
-For a mutable table, declare `valid_from_col` and `valid_to_col` on the table. If a logical key has multiple stored versions, the lineage hop must identify the version the extractor actually read, for example `{"table":"posts","pk":"p001","valid_from":"2024-06-02T00:00:00Z"}`. The start is exclusive and the end inclusive at the prediction cutoff: `valid_from < cutoff` and either `valid_to IS NULL` or `valid_to >= cutoff`. A future selected version proves L4. An expired selected version, overlapping intervals, or insufficient information to identify a version yields exit 2. Row availability is checked independently.
+Only submitted inputs and lineage are audited; rows omitted from both are outside scope. Opaque feature dumps and unavailable version histories cannot establish a pass. Statistical correlation alone does not prove a contemporaneous proxy is leaky. Checksums pin inputs and artifacts, not universal bit-identical training across hardware and software.
 
-The JSON report contains a verdict and a `witnesses` array with one example per detected class. An evidence error takes precedence over a leakage verdict. Witnesses include any explicit terminal and foreign-key selector fields from their inputs. For L3, `delta_seconds` measures time from cutoff to label maturity. For L4, it measures time from cutoff to version start. Replay `repro_duckdb_sql` in a fresh connection from the manifest directory. [Report generated by the alpha](./examples/seed/l2.witness.json)
+## Validation
 
-A RelFence audit takes a single JSON manifest (`relfence.manifest.json`) pointing to pinned local CSV or Parquet tables and extracted model inputs.
-
-| Section | Required Fields | Semantics |
-| :--- | :--- | :--- |
-| `tables[]` | `name`, `uri`, `sha256`, `primary_key`, `available_at_col`, `foreign_keys[]`, `is_mutable` | `available_at_col` records when the row became knowable, including any ingestion lag. Referenced mutable tables must also declare `valid_from_col` and `valid_to_col`. |
-| `task` | `task_id`, `task_type` (`classification`, `regression`, or `ranking`), `entity_table`, `entity_pk`, `prediction_cutoff_col`, `label_window_end_col` | Defines the prediction cutoff `t_c` and the time `t_y` when each target label matures. |
-| `model_inputs` | `format` (`graph_subgraph` or `in_context_examples`), `uri`, `sha256`, `lineage_map_uri`, `lineage_map_sha256` | Extracted per-prediction subgraphs or historical context examples. Each `(prediction_id, item_id)` identifies one join path. |
-| `policy` | `strict_inequality` (default `true`), `timezone` (default `UTC`) | Enforces `available_at < prediction_cutoff` when `true` (`<=` only if explicitly declared and logged). |
-
-## 3. In-Scope Violation Classes & Proof Boundaries
-
-### Detectable Violation Classes (v0.1)
-
-| Code | Name | Rule Checked | Verdict |
-| :--- | :--- | :--- | :--- |
-| `L1` | Direct Future Record | A 1-hop source row included in model input has `available_at >= prediction_cutoff` (or `>` under inclusive policy). | `FAIL_LEAKAGE` |
-| `L2` | Multi-Hop Future Bridge | A multi-hop foreign-key path pulls an intermediate edge or destination row whose `available_at` violates `prediction_cutoff`. | `FAIL_LEAKAGE` |
-| `L3` | Immature Context Label | A historical context label is immature when `label_window_end > prediction_cutoff`. A window ending exactly at the cutoff is closed. Row availability is checked separately under L1/L2. | `FAIL_LEAKAGE` |
-| `L4` | Future Row Version | The version actually read has `valid_from >= prediction_cutoff`. Replay pins the selected version even if an older version of the same key was available. | `FAIL_LEAKAGE` |
-| `E1` | Missing Lineage / Unversioned Mutation | Row-level lineage cannot map a feature or edge back to source primary keys, or a mutable dimension table lacks version timestamps. | `INSUFFICIENT_EVIDENCE` |
-
-### Explicit Proof Limits (What RelFence Does Not Claim)
-
-- **No correlation-only proxy detection:** Contemporaneous proxy columns without explicit derivation rules cannot be proven leaky by statistical correlation alone and are out of scope for deterministic v0.1 gating.
-- **No arbitrary pipeline introspection:** RelFence audits pipelines that expose the frozen manifest and row-level lineage contract above; opaque feature dumps without lineage receive `INSUFFICIENT_EVIDENCE`.
-- **Pinned checksums, not universal bit-exactness:** SHA-256 checksums verify pinned input manifests and emitted witness artifacts from a clean checkout; they do not guarantee bit-identical model training metrics across differing hardware or OS environments.
-
-## 4. Minimal Runnable Witness Schema
-
-Every `FAIL_LEAKAGE` verdict writes a JSON witness file (`witnesses.json`) containing the smallest concrete counterexample per violation class, plus a self-contained DuckDB query that directly proves the cutoff violation:
-
-```json
-{
-  "schema_version": "0.1.0",
-  "verdict": "FAIL_LEAKAGE",
-  "violation_code": "L2",
-  "task_id": "rel-example/user-churn",
-  "prediction_id": "pred_849201",
-  "prediction_cutoff": "2024-06-01T00:00:00Z",
-  "offending_row": {
-    "table": "transactions",
-    "primary_key": {"tx_id": "tx_9918442"},
-    "available_at": "2024-06-03T14:22:10Z",
-    "delta_seconds": 224530
-  },
-  "join_path": [
-    {"hop": 0, "table": "users", "pk": "u_4021", "via_fk": null},
-    {"hop": 1, "table": "orders", "pk": "o_77310", "via_fk": "orders.user_id = users.user_id"},
-    {"hop": 2, "table": "transactions", "pk": "tx_9918442", "via_fk": "transactions.order_id = orders.order_id"}
-  ],
-  "repro_duckdb_sql": "SELECT u.user_id, o.order_id, t.tx_id, t.available_at, TIMESTAMP '2024-06-01T00:00:00Z' AS prediction_cutoff, epoch(t.available_at - TIMESTAMP '2024-06-01T00:00:00Z') AS delta_seconds FROM users u JOIN orders o ON o.user_id = u.user_id JOIN transactions t ON t.order_id = o.order_id WHERE u.user_id = 'u_4021' AND t.tx_id = 'tx_9918442' AND t.available_at >= TIMESTAMP '2024-06-01T00:00:00Z';",
-  "manifest_sha256": "<sha256-of-pinned-relfence.manifest.json>"
-}
-```
-
-## 5. Validation
-
-The public tests cover clean, leaky and incomplete submissions. The million-edge benchmark measures runtime and memory. The research report records the pinned data, input reconstruction and observed model responses for the studied task. [Oracle tests](./tests) · [Scale benchmark](./benchmarks/million_edges/README.md) · [Research measurements](./REPORT.md)
+[Tests](./tests) cover clean, leaky and incomplete inputs, including cutoff boundaries, version selection and replay. [Scale benchmark](./benchmarks/million_edges/README.md) measures runtime and memory; [research report](./REPORT.md) preserves measured evidence and inferential limits.
