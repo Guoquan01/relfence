@@ -1,0 +1,108 @@
+{
+  "reference_commit": "9173ecedeb0637ad1cd6216464d151dc708803b0",
+  "note": "Local archived copies compared against the tracked files at the reference commit; this is byte/value reconciliation, not a fresh training or an independent replication.",
+  "comparisons": [
+    {
+      "repository_path": "benchmarks/rel_stack_post_votes/final/best-validation.pt",
+      "repository_sha256": "803d9aaaf55aecb56ee44ad768d607ccfea740e081923af5aaaeaffb91cd9e75",
+      "comparison": "byte-identical",
+      "local_artifact_sha256": "803d9aaaf55aecb56ee44ad768d607ccfea740e081923af5aaaeaffb91cd9e75"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_votes/final/paired.json.gz",
+      "repository_sha256": "bd5ce359358036ca5354383b454ee5d33b81ca4afb958842df7ceefa70b41b82",
+      "comparison": "byte-identical after gzip decompression",
+      "local_artifact_sha256": "ba631a5e4d240368617bd0ad28fe5e98e26718b00091c07f990128e634f5ec0c"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_votes/final/paired.npz",
+      "repository_sha256": "57621852374cf9d2d461eab478affedac05a7eaaac11ae7c83b8f819c0be1c14",
+      "comparison": "byte-identical",
+      "local_artifact_sha256": "57621852374cf9d2d461eab478affedac05a7eaaac11ae7c83b8f819c0be1c14"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_votes/final/training_receipt.json.gz",
+      "repository_sha256": "7b042e9da038951ea0818119438e92a33ec5c86a7e56ee6d9036df3feaaaaddf",
+      "comparison": "byte-identical after gzip decompression",
+      "local_artifact_sha256": "ad63e13830f0053a15d0d8bd026eb278bb9f6d680328ca88860d3c4ccc6e5668"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_votes/final/version_repair.json.gz",
+      "repository_sha256": "c46fbf78e17d8689aa0b17bc610b8fa081b2c7bf2b05c89351d78e7b06bc1014",
+      "comparison": "byte-identical after gzip decompression",
+      "local_artifact_sha256": "b06353939966bc142e39874f518ac7a923e5118e080926c1c9f86be88dfa6bd1"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_votes/final/version_repair.npz",
+      "repository_sha256": "4f77a5436fef9cecdddb579f83dd663506834224eb3d735dc7838e9e00777605",
+      "comparison": "byte-identical",
+      "local_artifact_sha256": "4f77a5436fef9cecdddb579f83dd663506834224eb3d735dc7838e9e00777605"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_related/receipt.json",
+      "repository_sha256": "4a239af3dbe055750dbe824492a98ffc7e8a78202fa9d3457227fe679d25809d",
+      "comparison": "JSON value equality",
+      "local_artifact_sha256": "fa0728cc4cfe897f39287f1ce897a59ba04f5bbf44666681f0c7672eaaed1184"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_related/results.npz",
+      "repository_sha256": "cbd1eb63e99f359a1518d5103c51a1448c85caea24608d38c4a967b520ba8f37",
+      "comparison": "byte-identical",
+      "local_artifact_sha256": "cbd1eb63e99f359a1518d5103c51a1448c85caea24608d38c4a967b520ba8f37"
+    },
+    {
+      "repository_path": "benchmarks/realtime_output/forecast_metrics.json",
+      "repository_sha256": "a24786c59593f00145a51686221d7ee6521d3772b539420bd302ef6b4dc388e4",
+      "comparison": "byte-identical",
+      "local_artifact_sha256": "a24786c59593f00145a51686221d7ee6521d3772b539420bd302ef6b4dc388e4"
+    },
+    {
+      "repository_path": "benchmarks/realtime_output/forecast_results.csv",
+      "repository_sha256": "c8043689332e8c91b943b4a294cc96a187a4ba4a58948e904c41bebf43139d53",
+      "comparison": "byte-identical",
+      "local_artifact_sha256": "c8043689332e8c91b943b4a294cc96a187a4ba4a58948e904c41bebf43139d53"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_votes/path_budget.json",
+      "repository_sha256": "62f3dc7d0736f07dd2df7ac4fb71e67b3766bfc4a5e3fdd1185bd06d0914d30a",
+      "comparison": "byte-identical",
+      "local_artifact_sha256": "62f3dc7d0736f07dd2df7ac4fb71e67b3766bfc4a5e3fdd1185bd06d0914d30a"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_votes/path_budget.json",
+      "repository_sha256": "62f3dc7d0736f07dd2df7ac4fb71e67b3766bfc4a5e3fdd1185bd06d0914d30a",
+      "comparison": "byte-identical",
+      "local_artifact_sha256": "62f3dc7d0736f07dd2df7ac4fb71e67b3766bfc4a5e3fdd1185bd06d0914d30a"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_votes/validation.json",
+      "repository_sha256": "42977d31b8caac91c8c699d008dd17ba707029436bcaddddf6363ac5cb889bf0",
+      "comparison": "byte-identical",
+      "local_artifact_sha256": "42977d31b8caac91c8c699d008dd17ba707029436bcaddddf6363ac5cb889bf0"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_votes/validation.json",
+      "repository_sha256": "42977d31b8caac91c8c699d008dd17ba707029436bcaddddf6363ac5cb889bf0",
+      "comparison": "byte-identical",
+      "local_artifact_sha256": "42977d31b8caac91c8c699d008dd17ba707029436bcaddddf6363ac5cb889bf0"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_votes/audit_policy.json",
+      "repository_sha256": "623368e29a4cc40aa9118bc7dabd5ff1020e13c7c8995d803acc80ccf773498c",
+      "comparison": "byte-identical",
+      "local_artifact_sha256": "623368e29a4cc40aa9118bc7dabd5ff1020e13c7c8995d803acc80ccf773498c"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_votes/post_history_exposure.json",
+      "repository_sha256": "3404cbada5674d7cbf809259a1bd876c859dbe9a6c2d5152b854852ec55ed5f0",
+      "comparison": "byte-identical",
+      "local_artifact_sha256": "3404cbada5674d7cbf809259a1bd876c859dbe9a6c2d5152b854852ec55ed5f0"
+    },
+    {
+      "repository_path": "benchmarks/rel_stack_post_votes/post_snapshot_exposure.json",
+      "repository_sha256": "7423d135e1ab0c4a0c36aa1597400d0f450f68daefdefa354feb91643bf1c35d",
+      "comparison": "byte-identical",
+      "local_artifact_sha256": "7423d135e1ab0c4a0c36aa1597400d0f450f68daefdefa354feb91643bf1c35d"
+    }
+  ]
+}

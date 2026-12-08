@@ -1,0 +1,190 @@
+{
+  "note": "Five recoverable full-size receipts; historical source commits were not recorded in the receipts. The 2026-12-08 run used commit 9173ecedeb0637ad1cd6216464d151dc708803b0. These are local repeated runs, not independent hardware replications.",
+  "runs": [
+    {
+      "receipt": {
+        "clean": {
+          "manifest_sha256": "c5b195441b2fcf9b1e92cc4813bc8e62e74b9c9afc1f4928f2a7cbd323c45733",
+          "peak_rss_bytes": 458821632,
+          "peak_rss_mib": 437.56640625,
+          "verdict": "PASS",
+          "violations": 0,
+          "wall_seconds": 1.8325601,
+          "witness_codes": []
+        },
+        "edges_per_case": 1000000,
+        "machine": {
+          "cpu": "Intel(R) Core(TM) i5-14400",
+          "duckdb": "1.5.6",
+          "logical_cpus": 16,
+          "os": "Windows-11-10.0.26300-SP0",
+          "python": "3.14.10",
+          "ram_bytes": 16817414144
+        },
+        "paths_per_case": 500000,
+        "seeded": {
+          "manifest_sha256": "c993bfc38834f7b4b16533ab457619b7c26c0fc43ef5b490803be618d502881e",
+          "peak_rss_bytes": 459218944,
+          "peak_rss_mib": 437.9453125,
+          "verdict": "FAIL_LEAKAGE",
+          "violations": 246,
+          "wall_seconds": 1.9273901,
+          "witness_codes": [
+            "L2",
+            "L4"
+          ]
+        }
+      },
+      "receipt_sha256": "6cd8056bd3b6f6ee8fa3602e409e5b85f8c49f103e575f4431b42adba9285777",
+      "record": "published-original"
+    },
+    {
+      "receipt": {
+        "clean": {
+          "manifest_sha256": "c5b195441b2fcf9b1e92cc4813bc8e62e74b9c9afc1f4928f2a7cbd323c45733",
+          "peak_rss_bytes": 458584064,
+          "peak_rss_mib": 437.33984375,
+          "verdict": "PASS",
+          "violations": 0,
+          "wall_seconds": 2.3011949,
+          "witness_codes": []
+        },
+        "edges_per_case": 1000000,
+        "machine": {
+          "cpu": "Intel(R) Core(TM) i5-14400",
+          "duckdb": "1.5.6",
+          "logical_cpus": 16,
+          "os": "Windows-11-10.0.26300-SP0",
+          "python": "3.14.10",
+          "ram_bytes": 16817414144
+        },
+        "paths_per_case": 500000,
+        "seeded": {
+          "manifest_sha256": "c993bfc38834f7b4b16533ab457619b7c26c0fc43ef5b490803be618d502881e",
+          "peak_rss_bytes": 459673600,
+          "peak_rss_mib": 438.37890625,
+          "verdict": "FAIL_LEAKAGE",
+          "violations": 246,
+          "wall_seconds": 2.070263,
+          "witness_codes": [
+            "L2",
+            "L4"
+          ]
+        }
+      },
+      "receipt_sha256": "014b241a826421114fd9a81fdb3b081947f30ebe31d79d68b079c4ab224e66af",
+      "record": "repeat"
+    },
+    {
+      "receipt": {
+        "clean": {
+          "manifest_sha256": "c5b195441b2fcf9b1e92cc4813bc8e62e74b9c9afc1f4928f2a7cbd323c45733",
+          "peak_rss_bytes": 491188224,
+          "peak_rss_mib": 468.43359375,
+          "verdict": "PASS",
+          "violations": 0,
+          "wall_seconds": 2.2793218,
+          "witness_codes": []
+        },
+        "edges_per_case": 1000000,
+        "machine": {
+          "cpu": "Intel(R) Core(TM) i5-14400",
+          "duckdb": "1.5.6",
+          "logical_cpus": 16,
+          "os": "Windows-11-10.0.26300-SP0",
+          "python": "3.14.10",
+          "ram_bytes": 16817414144
+        },
+        "paths_per_case": 500000,
+        "seeded": {
+          "manifest_sha256": "c993bfc38834f7b4b16533ab457619b7c26c0fc43ef5b490803be618d502881e",
+          "peak_rss_bytes": 490745856,
+          "peak_rss_mib": 468.01171875,
+          "verdict": "FAIL_LEAKAGE",
+          "violations": 246,
+          "wall_seconds": 2.2857758,
+          "witness_codes": [
+            "L2",
+            "L4"
+          ]
+        }
+      },
+      "receipt_sha256": "e7985c46187a3a298279be4bacf336b23ce1f8bb797742356069ccd04ab7ed57",
+      "record": "contract-check"
+    },
+    {
+      "receipt": {
+        "clean": {
+          "manifest_sha256": "c5b195441b2fcf9b1e92cc4813bc8e62e74b9c9afc1f4928f2a7cbd323c45733",
+          "peak_rss_bytes": 457834496,
+          "peak_rss_mib": 436.625,
+          "verdict": "PASS",
+          "violations": 0,
+          "wall_seconds": 2.2740168,
+          "witness_codes": []
+        },
+        "edges_per_case": 1000000,
+        "machine": {
+          "cpu": "Intel(R) Core(TM) i5-14400",
+          "duckdb": "1.5.6",
+          "logical_cpus": 16,
+          "os": "Windows-11-10.0.26300-SP0",
+          "python": "3.14.10",
+          "ram_bytes": 16817414144
+        },
+        "paths_per_case": 500000,
+        "seeded": {
+          "manifest_sha256": "c993bfc38834f7b4b16533ab457619b7c26c0fc43ef5b490803be618d502881e",
+          "peak_rss_bytes": 458211328,
+          "peak_rss_mib": 436.984375,
+          "verdict": "FAIL_LEAKAGE",
+          "violations": 246,
+          "wall_seconds": 2.4524663,
+          "witness_codes": [
+            "L2",
+            "L4"
+          ]
+        }
+      },
+      "receipt_sha256": "4d5d214f69b421cafd7fe2b97749aed2eb62c51294fb4255954da2e434122009",
+      "record": "contract-final"
+    },
+    {
+      "receipt": {
+        "clean": {
+          "manifest_sha256": "c5b195441b2fcf9b1e92cc4813bc8e62e74b9c9afc1f4928f2a7cbd323c45733",
+          "peak_rss_bytes": 458887168,
+          "peak_rss_mib": 437.62890625,
+          "verdict": "PASS",
+          "violations": 0,
+          "wall_seconds": 2.0471561,
+          "witness_codes": []
+        },
+        "edges_per_case": 1000000,
+        "machine": {
+          "cpu": "Intel(R) Core(TM) i5-14400",
+          "duckdb": "1.5.6",
+          "logical_cpus": 16,
+          "os": "Windows-11-10.0.26300-SP0",
+          "python": "3.14.10",
+          "ram_bytes": 16817414144
+        },
+        "paths_per_case": 500000,
+        "seeded": {
+          "manifest_sha256": "c993bfc38834f7b4b16533ab457619b7c26c0fc43ef5b490803be618d502881e",
+          "peak_rss_bytes": 457756672,
+          "peak_rss_mib": 436.55078125,
+          "verdict": "FAIL_LEAKAGE",
+          "violations": 246,
+          "wall_seconds": 2.0674497,
+          "witness_codes": [
+            "L2",
+            "L4"
+          ]
+        }
+      },
+      "receipt_sha256": "fbcc459711ad5d3bd45a9f7b99778a525f661b26dd62937b64aa2c972ed5558f",
+      "record": "2026-12-08-replay"
+    }
+  ]
+}

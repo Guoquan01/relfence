@@ -1,0 +1,91 @@
+{
+  "input_count": 500000,
+  "manifest_sha256": "c993bfc38834f7b4b16533ab457619b7c26c0fc43ef5b490803be618d502881e",
+  "strict_inequality": true,
+  "verdict": "FAIL_LEAKAGE",
+  "violation_count": 246,
+  "witnesses": [
+    {
+      "item_id": "1",
+      "join_path": [
+        {
+          "hop": 0,
+          "pk": "1",
+          "table": "users",
+          "via_fk": null
+        },
+        {
+          "hop": 1,
+          "pk": "1",
+          "table": "posts",
+          "valid_from": "2024-06-03T00:00:00Z",
+          "via_fk": "users.id = posts.user_id"
+        },
+        {
+          "hop": 2,
+          "pk": "1",
+          "table": "votes",
+          "via_fk": "posts.id = votes.post_id"
+        }
+      ],
+      "manifest_sha256": "c993bfc38834f7b4b16533ab457619b7c26c0fc43ef5b490803be618d502881e",
+      "offending_row": {
+        "available_at": "2024-05-01T00:00:00Z",
+        "delta_seconds": 172800.0,
+        "primary_key": {
+          "id": "1"
+        },
+        "table": "posts",
+        "valid_from": "2024-06-03T00:00:00Z",
+        "valid_to": null
+      },
+      "prediction_cutoff": "2024-06-01T00:00:00Z",
+      "prediction_id": "1",
+      "repro_duckdb_sql": "SET TimeZone = 'UTC';\nSELECT CAST(r0.\"id\" AS VARCHAR) AS hop_0_pk, CAST(r1.\"id\" AS VARCHAR) AS hop_1_pk, CAST(r2.\"id\" AS VARCHAR) AS hop_2_pk, CAST(r1.\"available_at\" AS TIMESTAMPTZ) AS available_at, TIMESTAMPTZ '2024-06-01T00:00:00Z' AS prediction_cutoff, CAST(r1.\"valid_from\" AS TIMESTAMPTZ) AS valid_from, CAST(r1.\"valid_to\" AS TIMESTAMPTZ) AS valid_to, epoch(CAST(r1.\"valid_from\" AS TIMESTAMPTZ) - TIMESTAMPTZ '2024-06-01T00:00:00Z') AS delta_seconds\nFROM read_parquet('users.parquet') AS r0\nJOIN read_parquet('posts.parquet') AS r1 ON CAST(r0.\"id\" AS VARCHAR) = CAST(r1.\"user_id\" AS VARCHAR)\nJOIN read_parquet('votes.parquet') AS r2 ON CAST(r1.\"id\" AS VARCHAR) = CAST(r2.\"post_id\" AS VARCHAR)\nWHERE CAST(r0.\"id\" AS VARCHAR) = '1' AND CAST(r1.\"id\" AS VARCHAR) = '1' AND CAST(r1.\"valid_from\" AS TIMESTAMPTZ) = TIMESTAMPTZ '2024-06-03T00:00:00Z' AND CAST(r2.\"id\" AS VARCHAR) = '1' AND CAST(r1.\"valid_from\" AS TIMESTAMPTZ) >= TIMESTAMPTZ '2024-06-01T00:00:00Z';",
+      "schema_version": "0.1.0",
+      "task_id": "synthetic/million-edges",
+      "verdict": "FAIL_LEAKAGE",
+      "violation_code": "L4"
+    },
+    {
+      "item_id": "0",
+      "join_path": [
+        {
+          "hop": 0,
+          "pk": "0",
+          "table": "users",
+          "via_fk": null
+        },
+        {
+          "hop": 1,
+          "pk": "0",
+          "table": "posts",
+          "valid_from": "2024-05-01T00:00:00Z",
+          "via_fk": "users.id = posts.user_id"
+        },
+        {
+          "hop": 2,
+          "pk": "0",
+          "table": "votes",
+          "via_fk": "posts.id = votes.post_id"
+        }
+      ],
+      "manifest_sha256": "c993bfc38834f7b4b16533ab457619b7c26c0fc43ef5b490803be618d502881e",
+      "offending_row": {
+        "available_at": "2024-06-02T00:00:00Z",
+        "delta_seconds": 86400.0,
+        "primary_key": {
+          "id": "0"
+        },
+        "table": "votes"
+      },
+      "prediction_cutoff": "2024-06-01T00:00:00Z",
+      "prediction_id": "0",
+      "repro_duckdb_sql": "SET TimeZone = 'UTC';\nSELECT CAST(r0.\"id\" AS VARCHAR) AS hop_0_pk, CAST(r1.\"id\" AS VARCHAR) AS hop_1_pk, CAST(r2.\"id\" AS VARCHAR) AS hop_2_pk, CAST(r2.\"available_at\" AS TIMESTAMPTZ) AS available_at, TIMESTAMPTZ '2024-06-01T00:00:00Z' AS prediction_cutoff, epoch(CAST(r2.\"available_at\" AS TIMESTAMPTZ) - TIMESTAMPTZ '2024-06-01T00:00:00Z') AS delta_seconds\nFROM read_parquet('users.parquet') AS r0\nJOIN read_parquet('posts.parquet') AS r1 ON CAST(r0.\"id\" AS VARCHAR) = CAST(r1.\"user_id\" AS VARCHAR)\nJOIN read_parquet('votes.parquet') AS r2 ON CAST(r1.\"id\" AS VARCHAR) = CAST(r2.\"post_id\" AS VARCHAR)\nWHERE CAST(r0.\"id\" AS VARCHAR) = '0' AND CAST(r1.\"id\" AS VARCHAR) = '0' AND CAST(r1.\"valid_from\" AS TIMESTAMPTZ) = TIMESTAMPTZ '2024-05-01T00:00:00Z' AND CAST(r2.\"id\" AS VARCHAR) = '0' AND CAST(r2.\"available_at\" AS TIMESTAMPTZ) >= TIMESTAMPTZ '2024-06-01T00:00:00Z';",
+      "schema_version": "0.1.0",
+      "task_id": "synthetic/million-edges",
+      "verdict": "FAIL_LEAKAGE",
+      "violation_code": "L2"
+    }
+  ]
+}

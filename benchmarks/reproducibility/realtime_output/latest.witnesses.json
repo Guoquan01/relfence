@@ -1,0 +1,49 @@
+{
+  "input_count": 278,
+  "manifest_sha256": "8fac604a2eeb5fa01bb1b788fadb8ff3758e936700300248e010af78d691143f",
+  "strict_inequality": true,
+  "verdict": "FAIL_LEAKAGE",
+  "violation_count": 278,
+  "witnesses": [
+    {
+      "item_id": "1:numerator",
+      "join_path": [
+        {
+          "hop": 0,
+          "pk": "1990Q1",
+          "table": "forecast_lag_request",
+          "via_fk": null
+        },
+        {
+          "fk_column": "numerator_observation_id",
+          "fk_direction": "forward",
+          "hop": 1,
+          "pk": "1989Q4",
+          "table": "gdp_level",
+          "valid_from": "2025-12-31T00:00:00Z",
+          "via_fk": "forecast_lag_request.numerator_observation_id = gdp_level.observation_id"
+        }
+      ],
+      "manifest_sha256": "8fac604a2eeb5fa01bb1b788fadb8ff3758e936700300248e010af78d691143f",
+      "offending_row": {
+        "available_at": "1990-03-31T00:00:00Z",
+        "delta_seconds": 1128211200.0,
+        "primary_key": {
+          "observation_id": "1989Q4"
+        },
+        "table": "gdp_level",
+        "valid_from": "2025-12-31T00:00:00Z",
+        "valid_to": null
+      },
+      "prediction_cutoff": "1990-04-01T00:00:00Z",
+      "prediction_id": "1990Q1",
+      "repro_duckdb_sql": "SET TimeZone = 'UTC';\nSELECT r0.\"request_id\" AS hop_0_pk, r1.\"observation_id\" AS hop_1_pk, CAST(r1.\"available_at\" AS TIMESTAMPTZ) AS available_at, TIMESTAMPTZ '1990-04-01T00:00:00Z' AS prediction_cutoff, CAST(r1.\"valid_from\" AS TIMESTAMPTZ) AS valid_from, CAST(r1.\"valid_to\" AS TIMESTAMPTZ) AS valid_to, epoch(CAST(r1.\"valid_from\" AS TIMESTAMPTZ) - TIMESTAMPTZ '1990-04-01T00:00:00Z') AS delta_seconds\nFROM read_csv('forecast_lag_request.csv', header=true, all_varchar=true, delim=',') AS r0\nJOIN read_csv('gdp_level.csv', header=true, all_varchar=true, delim=',') AS r1 ON r0.\"numerator_observation_id\" = r1.\"observation_id\"\nWHERE r0.\"request_id\" = '1990Q1' AND r1.\"observation_id\" = '1989Q4' AND CAST(r1.\"valid_from\" AS TIMESTAMPTZ) = TIMESTAMPTZ '2025-12-31T00:00:00Z' AND CAST(r1.\"valid_from\" AS TIMESTAMPTZ) >= TIMESTAMPTZ '1990-04-01T00:00:00Z';",
+      "schema_version": "0.1.0",
+      "task_id": "philadelphia-fed/real-output-growth",
+      "terminal_pk": "1989Q4",
+      "terminal_table": "gdp_level",
+      "verdict": "FAIL_LEAKAGE",
+      "violation_code": "L4"
+    }
+  ]
+}

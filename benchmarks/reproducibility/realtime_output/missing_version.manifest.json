@@ -1,0 +1,50 @@
+{
+  "model_inputs": {
+    "format": "graph_subgraph",
+    "lineage_map_sha256": "8d37217fb8e1e7dfa6b7a8ab415910bf58e87b507a7042667a6291f9f94ac7e7",
+    "lineage_map_uri": "missing_version.lineage.jsonl",
+    "sha256": "f598e361db49638be4982619be256297730ff44ba7c14cf4b55443e2a04abb7e",
+    "uri": "missing_version.inputs.jsonl"
+  },
+  "tables": [
+    {
+      "available_at_col": "available_at",
+      "foreign_keys": [
+        {
+          "column": "numerator_observation_id",
+          "references_column": "observation_id",
+          "references_table": "gdp_level"
+        },
+        {
+          "column": "denominator_observation_id",
+          "references_column": "observation_id",
+          "references_table": "gdp_level"
+        }
+      ],
+      "is_mutable": false,
+      "name": "forecast_lag_request",
+      "primary_key": "request_id",
+      "sha256": "dd82d0b5d273577ab622d224c8562b485b337a3711896499d50b7b781eafd03e",
+      "uri": "forecast_lag_request.csv"
+    },
+    {
+      "available_at_col": "available_at",
+      "foreign_keys": [],
+      "is_mutable": true,
+      "name": "gdp_level",
+      "primary_key": "observation_id",
+      "sha256": "12fa3adaac220aff40e2fa97cb3baf60b2098a5a61b3a3f079137777df09c3d4",
+      "uri": "gdp_level.csv",
+      "valid_from_col": "valid_from",
+      "valid_to_col": "valid_to"
+    }
+  ],
+  "task": {
+    "entity_pk": "request_id",
+    "entity_table": "forecast_lag_request",
+    "label_window_end_col": "label_window_end",
+    "prediction_cutoff_col": "cutoff",
+    "task_id": "philadelphia-fed/real-output-growth",
+    "task_type": "regression"
+  }
+}

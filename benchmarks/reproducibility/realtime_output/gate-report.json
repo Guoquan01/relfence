@@ -1,0 +1,116 @@
+{
+  "archive_version_rows": 10574,
+  "as_of_matching_inputs": 278,
+  "as_of_query": {
+    "cell": "CU173",
+    "level": "4168.1000",
+    "vintage": "1990Q1"
+  },
+  "audits": {
+    "latest": {
+      "cli_exit_status": 1,
+      "input_count": 278,
+      "manifest": {
+        "sha256": "8fac604a2eeb5fa01bb1b788fadb8ff3758e936700300248e010af78d691143f",
+        "uri": "latest.manifest.json"
+      },
+      "report": "latest.witnesses.json",
+      "verdict": "FAIL_LEAKAGE",
+      "violation_count": 278
+    },
+    "missing_version": {
+      "cli_exit_status": 2,
+      "evidence_class": "E1",
+      "manifest": {
+        "sha256": "8bc608c56625a22173d99662feb82885582d1620a5d71ef4bff965899034a791",
+        "uri": "missing_version.manifest.json"
+      },
+      "reason": "Missing or ambiguous row, foreign-key join or version history for path forecast_lag_request -> gdp_level",
+      "report": "missing_version.witnesses.json",
+      "verdict": "INSUFFICIENT_EVIDENCE"
+    },
+    "point_in_time": {
+      "cli_exit_status": 0,
+      "input_count": 278,
+      "manifest": {
+        "sha256": "2470c8f7f8e03a8c40d3e8e7dc6f8a20649fa8ec27ff76571614f71ef9518b33",
+        "uri": "point_in_time.manifest.json"
+      },
+      "report": "point_in_time.witnesses.json",
+      "verdict": "PASS",
+      "violation_count": 0
+    }
+  },
+  "feature_sources": {
+    "latest": {
+      "denominator": {
+        "cell": "IH172",
+        "level": "9919.2000",
+        "observation_id": "1989Q3",
+        "vintage": "2025Q4"
+      },
+      "numerator": {
+        "cell": "IH173",
+        "level": "9938.8000",
+        "observation_id": "1989Q4",
+        "vintage": "2025Q4"
+      }
+    },
+    "point_in_time": {
+      "denominator": {
+        "cell": "CU172",
+        "level": "4162.9000",
+        "observation_id": "1989Q3",
+        "vintage": "1990Q1"
+      },
+      "numerator": {
+        "cell": "CU173",
+        "level": "4168.1000",
+        "observation_id": "1989Q4",
+        "vintage": "1990Q1"
+      }
+    }
+  },
+  "forecast": {
+    "label_vintage": "1990Q2",
+    "origin": "1990Q1",
+    "target": "1990Q1",
+    "x_history": "0.4993398800",
+    "x_snapshot": "0.7896064605"
+  },
+  "forecast_count": 139,
+  "forecast_results": {
+    "sha256": "c8043689332e8c91b943b4a294cc96a187a4ba4a58948e904c41bebf43139d53",
+    "uri": "forecast_results.csv"
+  },
+  "label_maturity_bound": "1990-06-30T00:00:00Z",
+  "latest_versions_after_cutoff": 278,
+  "observation_period_scan_future_rows": 0,
+  "operand_count": 278,
+  "operands_with_different_numeric_level": 278,
+  "operands_with_different_version_identity": 278,
+  "origins_with_different_growth": 139,
+  "prediction_cutoff": "1990-04-01T00:00:00Z",
+  "selected_operand": "numerator",
+  "source": {
+    "extract": {
+      "sha256": "2b931ad6ae99b1090ce9d602c3a807b77f7dea8e2ba237546a1d816b863d9fd2",
+      "uri": "source_levels.csv.gz"
+    },
+    "workbook_sha256": "f4713b7a4bdf718500b415ca8e0b55b624af1211daeb286a1703b07776003764",
+    "workbook_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ROUTPUTQvQd.xlsx?hash=34FA1C6BF0007996E1885C8C32E3BEF9&sc_lang=en",
+    "worksheet": "ROUTPUT"
+  },
+  "witness_sql_replay": {
+    "available_at": "1990-03-31T00:00:00Z",
+    "cell": "IH173",
+    "delta_seconds": 1128211200.0,
+    "hop_0_pk": "1990Q1",
+    "hop_1_pk": "1989Q4",
+    "level": "9938.8000",
+    "prediction_cutoff": "1990-04-01T00:00:00Z",
+    "valid_from": "2025-12-31T00:00:00Z",
+    "valid_to": null,
+    "vintage": "2025Q4"
+  }
+}

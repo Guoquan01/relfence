@@ -1,0 +1,60 @@
+{
+  "model_inputs": {
+    "format": "graph_subgraph",
+    "lineage_map_sha256": "7e068e4a93a085503d30631a2245b053a8fc7dc32e77730db3fb2f3309641679",
+    "lineage_map_uri": "lineage.parquet",
+    "sha256": "bf19f0af32346eff49cdeacab7c23522704186d74df69be90e11255c571265a7",
+    "uri": "seeded.parquet"
+  },
+  "tables": [
+    {
+      "available_at_col": "available_at",
+      "foreign_keys": [],
+      "is_mutable": false,
+      "name": "users",
+      "primary_key": "id",
+      "sha256": "8f617623dcc50d4892b703e7ba8cb9ddce20b4ce08ed454b43e747edc3687667",
+      "uri": "users.parquet"
+    },
+    {
+      "available_at_col": "available_at",
+      "foreign_keys": [
+        {
+          "column": "user_id",
+          "references_column": "id",
+          "references_table": "users"
+        }
+      ],
+      "is_mutable": true,
+      "name": "posts",
+      "primary_key": "id",
+      "sha256": "72ddde6073791281740954a6e279fcaf9c48cf0ccb175c4240ca75c01ca1180e",
+      "uri": "posts.parquet",
+      "valid_from_col": "valid_from",
+      "valid_to_col": "valid_to"
+    },
+    {
+      "available_at_col": "available_at",
+      "foreign_keys": [
+        {
+          "column": "post_id",
+          "references_column": "id",
+          "references_table": "posts"
+        }
+      ],
+      "is_mutable": false,
+      "name": "votes",
+      "primary_key": "id",
+      "sha256": "8e7d578df58ad1e3fc67a002b0b101fb390b7d7e57535dcb6cb28edee1d5583a",
+      "uri": "votes.parquet"
+    }
+  ],
+  "task": {
+    "entity_pk": "id",
+    "entity_table": "users",
+    "label_window_end_col": "label_end",
+    "prediction_cutoff_col": "cutoff",
+    "task_id": "synthetic/million-edges",
+    "task_type": "classification"
+  }
+}

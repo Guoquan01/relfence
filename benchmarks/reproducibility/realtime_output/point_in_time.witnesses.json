@@ -1,0 +1,8 @@
+{
+  "input_count": 278,
+  "manifest_sha256": "2470c8f7f8e03a8c40d3e8e7dc6f8a20649fa8ec27ff76571614f71ef9518b33",
+  "strict_inequality": true,
+  "verdict": "PASS",
+  "violation_count": 0,
+  "witnesses": []
+}
