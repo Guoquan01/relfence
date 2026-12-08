@@ -8,8 +8,8 @@ This supplement preserves compact, checkable evidence from the local research ru
 
 | Case | Observed wall-time range (s) | Peak RSS range (MiB) |
 | --- | ---: | ---: |
-| Clean | 1.833�C2.301 | 436.625�C437.629 |
-| Seeded | 1.927�C2.452 | 436.551�C438.379 |
+| Clean | 1.833–2.301 | 436.625–437.629 |
+| Seeded | 1.927–2.452 | 436.551–438.379 |
 
 These are observed local timings (not a statistical interval, an independent hardware replication, or a guarantee). They include CLI process startup, checksums, auditing and report writing; fixture generation and witness replay are outside the timed process. The original result remains in the [scoreboard](../../SCOREBOARD.md).
 
